@@ -16,7 +16,8 @@ Gewählt wurde das Einbetten statt einer nativ neu gebauten Oberfläche: Web und
 Nötig sind ein Konto bei [Expo](https://expo.dev/signup), eine Mitgliedschaft im [Apple Developer Program](https://developer.apple.com/programs/) und ein Computer mit Node.js (Windows, Mac oder Linux).
 
 ```sh
-cd mobile
+git clone https://github.com/elbundy9/menueplan
+cd menueplan/mobile
 npm install
 npx eas-cli@latest login
 npx eas-cli@latest init
