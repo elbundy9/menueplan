@@ -43,11 +43,11 @@ async function start(){
 /* ---------- Plan ---------- */
 const hash=s=>[...s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261);
 function frueher(){const a=[];for(let i=-5;i<=4;i++){if(!i)continue;const k=wocheId(plus(mo,i*7)),p=plaene[k]||vorschlag[k];if(p)a.push({abstand:Math.abs(i),ids:p.days.map(t=>p.e[t]?.m).filter(Boolean)})}return a}
-const neuerPlan=(tage,alt,seed)=>({days:tage,e:plane(mo,tage,cfg,alle(),frueher(),alt,seed),ticks:{}});
+const neuerPlan=(tage,alt,seed)=>({days:tage,arten:{...cfg.tagart},e:plane(mo,tage,cfg,alle(),frueher(),alt,seed,cfg.tagart),ticks:{}});
 function aktuell(){const k=id();return plaene[k]||(vorschlag[k]??=neuerPlan([...cfg.days],null,hash(k)))}
 function aendere(f){if(!bereit)return;const k=id(),alt=aktuell();(undo[k]??=[]).push(kopie(alt));if(undo[k].length>20)undo[k].shift();const n=kopie(alt);f(n);plaene[k]=n;delete vorschlag[k];sichern('plans/'+k,n);male()}
 const zuf=()=>Math.random()*2**31|0;
-$('neu').onclick=()=>{aendere(p=>{p.e=plane(mo,p.days,cfg,alle(),[...frueher(),{abstand:1.5,ids:p.days.filter(t=>!p.e[t]?.l).map(t=>p.e[t]?.m)}],p.e,zuf());p.ticks={}});location.hash='woche'};
+$('neu').onclick=()=>{aendere(p=>{p.e=plane(mo,p.days,cfg,alle(),[...frueher(),{abstand:1.5,ids:p.days.filter(t=>!p.e[t]?.l).map(t=>p.e[t]?.m)}],p.e,zuf(),p.arten);p.ticks={}});location.hash='woche'};
 $('rueck').onclick=()=>{const k=id(),v=undo[k]?.pop();if(v){plaene[k]=v;sichern('plans/'+k,v);male()}};
 $('zur').onclick=()=>{mo=plus(mo,-7);male()};$('vorw').onclick=()=>{mo=plus(mo,7);male()};
 $('tage').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=+b.dataset.t,p=aktuell();
@@ -55,7 +55,7 @@ $('tage').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=+b
   aendere(p=>{if(p.days.includes(t))p.days=p.days.filter(x=>x!=t);else{p.days=[...p.days,t].sort();
     const fest={};for(const x of p.days)if(p.e[x]&&x!=t)fest[x]={...p.e[x],l:true};
     const alt=p.e[t],g=alt&&dich(alt.m),fl=p.days.filter(x=>x!=t&&dich(p.e[x]?.m)?.k=='fleisch').length;
-    if(!g||g.k=='fleisch'&&fl>=cfg.max)p.e[t]=plane(mo,p.days,cfg,alle(),frueher(),fest,zuf())[t]||{m:'',s:'',d:''}}})};
+    if(!g||g.k=='fleisch'&&fl>=cfg.max)p.e[t]=plane(mo,p.days,cfg,alle(),frueher(),fest,zuf(),p.arten)[t]||{m:'',s:'',d:''}}})};
 $('tagstd').onclick=()=>{cfg.days=[...aktuell().days];sichern('settings/main',cfg);vorschlag={};male();toast('Neue Wochen starten mit diesen Tagen.')};
 const bei=id=>BEILAGEN.find(y=>y.id==id),des=id=>DESSERTS.find(y=>y.id==id),menueText=e=>[dich(e.m)?.n,bei(e.s)?.n,des(e.d)?.n].filter(Boolean).join(', ');
 // Beilage und Dessert, die zum Gericht passen und sich von den bisherigen und den anderen Tagen unterscheiden
@@ -64,12 +64,26 @@ function neueBeilagen(p,t,gid){const g=dich(gid),m=M(t),r=zufall(zuf()),w=f=>new
 function tauscheTeil(t,a){const g=aktuell().e[t]?.m;if(g)aendere(p=>{const v=neueBeilagen(p,t,g)[a];if(!v||v==p.e[t][a])return toast('Keine andere passende Auswahl gefunden.');p.e[t][a]=v;toast(`${TAGE[t]}: ${(a=='s'?bei:des)(v).n}`)})}
 // Zufälliges Menü aus der ganzen Liste: erlaubt, in Saison, ohne neue Regelverstösse und möglichst noch nicht gezeigt
 const gezeigt={};
-function tausche(t){aendere(p=>{const jetzt=p.e[t]?.m,m=M(t),k=id()+t,z=gezeigt[k]??=new Set(),fehler=e=>regeln(mo,p.days,e,cfg,alle()).filter(x=>!x[0]).length;
+function ziehe(p,t,art){const jetzt=p.e[t]?.m,m=M(t),k=id()+t+(art||''),z=gezeigt[k]??=new Set(),fehler=e=>regeln(mo,p.days,e,cfg,alle(),p.arten).filter(x=>!x[0]).length;
   const alt=jetzt?fehler(p.e):99,woche=new Set(p.days.map(x=>p.e[x]?.m)),nah=new Set(frueher().filter(f=>f.abstand<=2).flatMap(f=>f.ids));if(jetzt)z.add(jetzt);
-  const l=alle().filter(g=>!woche.has(g.id)&&erlaubt(g,cfg,m)&&!zuViel(p,t,g)),gut=l.filter(g=>fehler({...p.e,[t]:{m:g.id}})<=alt);
-  let w=gut.length?gut:l;if(!w.length)return toast('Kein anderes passendes Menü gefunden.');
+  const l=alle().filter(g=>!woche.has(g.id)&&(art?g.k==art:cfg.fisch||g.k!='fisch')&&erlaubt(g,cfg,m)&&!zuViel(p,t,g)),gut=l.filter(g=>fehler({...p.e,[t]:{m:g.id}})<=alt);
+  let w=gut.length?gut:l;if(!w.length)return false;
   if(w.every(g=>z.has(g.id)))z.clear();w=w.filter(g=>!z.has(g.id));const neu=w.filter(g=>!nah.has(g.id));if(neu.length)w=neu;
-  const g=w[Math.random()*w.length|0];p.e[t]={m:g.id,l:false,...neueBeilagen(p,t,g.id)};toast(`Neues Menü für ${TAGE[t]}: ${menueText(p.e[t])}`)})}
+  const g=w[Math.random()*w.length|0];p.e[t]={m:g.id,l:false,...neueBeilagen(p,t,g.id)};return true}
+function tausche(t){aendere(p=>{const a=p.arten?.[t];toast(ziehe(p,t,a)?`Neues Menü für ${TAGE[t]}: ${menueText(p.e[t])}`:`Kein anderes passendes ${a?ARTF[a][0]+'-':''}Menü gefunden.`)})}
+
+/* ---------- Regler: Zufall, Vegi, Fleisch oder Fisch ---------- */
+const RG=[['','Zufall'],['vegi','Vegi'],['fleisch','Fleisch'],['fisch','Fisch']];
+const regler=(pre,t,a)=>`<div class="regler" role="group" aria-label="Art des Menüs am ${TAGE[t]}" data-w="${a||'zufall'}" style="--i:${RG.findIndex(x=>x[0]==(a||''))}">${RG.map(([k,n])=>`<button type="button" id="${pre}-${t}-${k||'zufall'}" data-rt="${t}" data-ra="${k}" aria-pressed="${k==(a||'')}">${n}</button>`).join('')}</div>`;
+const zuVielText=()=>cfg.max?`Es sind schon ${cfg.max} ${cfg.fischzaehlt?'Fleisch- und Fischgerichte':'Fleischgerichte'} fest gewählt. Stelle zuerst einen anderen Tag um.`:'Unter «Regeln» sind null Fleischgerichte eingestellt.';
+function setzeArt(t,a){if(!bereit)return;const p=aktuell();if((p.arten?.[t]||'')==a)return;let weg=null;
+  if(a&&zuViel(p,t,{k:a})){ // ein zufällig gesetzter Tag macht Platz
+    weg=[...p.days].reverse().find(x=>x!=t&&!p.arten?.[x]&&!p.e[x]?.l&&dich(p.e[x]?.m)&&zaehlt(dich(p.e[x].m)));if(weg==null||!cfg.max)return toast(zuVielText())}
+  aendere(p=>{p.arten={...p.arten};if(a)p.arten[t]=a;else delete p.arten[t];
+    if(weg!=null)ziehe(p,weg,'vegi');
+    const da=dich(p.e[t]?.m)?.k,ok=a&&da==a||ziehe(p,t,a);
+    toast(ok?`${TAGE[t]}: ${menueText(p.e[t])}${weg!=null?`. ${TAGE[weg]} ist dafür vegetarisch.`:''}`:'Kein passendes Menü gefunden. Lockere die Regeln oder wähle eine andere Art.')});
+  $(`rg-${t}-${a||'zufall'}`)?.focus({preventScroll:true})}
 
 /* ---------- Kinderzahl ---------- */
 let kiW={};
@@ -123,14 +137,14 @@ function algAlle(e,m){const g=dich(e.m),a=new Set();for(const x of [g,BEILAGEN.f
 function maleWoche(){const p=aktuell(),k=id(),neu=!plaene[k];
   $('hinweis').innerHTML=neu&&bereit?'<div class="vor"><p><b>Das ist ein Vorschlag.</b> Speichere ihn oder passe ihn an, dann bleibt er erhalten.</p><button class="p" id="merken">Plan speichern</button></div>':'';
   if($('merken'))$('merken').onclick=()=>{plaene[k]=p;delete vorschlag[k];sichern('plans/'+k,p);male()};
-  $('pruef').innerHTML=regeln(mo,p.days,p.e,cfg,alle()).map(([ok,t])=>`<li class="${ok?'':'nein'}">${ok?haken:kreuz}${esc(t)}</li>`).join('');
+  $('pruef').innerHTML=regeln(mo,p.days,p.e,cfg,alle(),p.arten).map(([ok,t])=>`<li class="${ok?'':'nein'}">${ok?haken:kreuz}${esc(t)}</li>`).join('');
   $('plan').innerHTML=p.days.map(t=>{const e=p.e[t]||{},g=dich(e.m),m=M(t),d=plus(mo,t);
-    if(!g)return `<article class="tag" data-t="${t}"><div></div><div class="txt"><p class="dat">${TAGE[t]}, ${datum(d)}</p><h3>Kein passendes Gericht</h3><p>Wähle selber eines oder lockere die Regeln, zum Beispiel bei den Allergenen.</p></div><div class="tun"><button data-a="m">Menü aus Liste</button></div></article>`;
+    if(!g)return `<article class="tag" data-t="${t}"><div></div><div class="txt"><p class="dat">${TAGE[t]}, ${datum(d)}</p><h3>Kein passendes Gericht</h3><p>Wähle selber eines oder lockere die Regeln, zum Beispiel bei den Allergenen.</p></div>${regler('rg',t,p.arten?.[t])}<div class="tun"><button data-a="m">Menü aus Liste</button></div></article>`;
     const s=BEILAGEN.find(b=>b.id==e.s),ds=DESSERTS.find(x=>x.id==e.d),ki=kinderAm(cfg,t,p),sg=mitSaison(g,m);
     return `<article class="tag" data-t="${t}">${teller(g,e,m)}<div class="txt"><p class="dat">${TAGE[t]}, ${datum(d)}</p><h3>${esc(g.n)}</h3>${art(g)}
 <dl><dt>Kinder</dt><dd><button data-a="k" aria-label="Kinderzahl ändern, jetzt ${kiText(ki)}">${kiText(ki)}</button></dd>${sg?`<dt>Gemüse</dt><dd>${sg}</dd>`:''}<dt>${s?.a=='u'?'Vorher':'Dazu'}</dt><dd class="mw"><button data-a="s">${s?s.n:'Beilage wählen'}</button><button class="neu" data-a="zs" aria-label="Beilage zufällig wechseln" title="Beilage zufällig wechseln">${tauschI}</button></dd><dt>Dessert</dt><dd class="mw"><button data-a="d">${ds?ds.n:'Dessert wählen'}</button><button class="neu" data-a="zd" aria-label="Dessert zufällig wechseln" title="Dessert zufällig wechseln">${tauschI}</button></dd>${g.vn&&ki.vegi?`<dt>Vegi</dt><dd>${g.vn}</dd>`:''}<dt>Enthält</dt><dd>${algAlle(e,m).join(', ')||'keine erfassten Allergene'}</dd>${g.tip?`<dt>Tipp</dt><dd>${esc(g.tip)}</dd>`:''}${g.eigen&&g.quelle&&!link(g)?`<dt>Quelle</dt><dd>${esc(g.quelle)}</dd>`:''}</dl></div>
-<div class="tun"><button data-a="w">Anderes Menü</button><button data-a="m">Menü aus Liste</button><button class="t" data-a="l" aria-pressed="${!!e.l}">${e.l?'Fixiert':'Fixieren'}</button>${link(g)}</div></article>`}).join('')}
-$('plan').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const t=+b.closest('.tag').dataset.t,a=b.dataset.a;
+${regler('rg',t,p.arten?.[t])}<div class="tun"><button data-a="w">Anderes Menü</button><button data-a="m">Menü aus Liste</button><button class="t" data-a="l" aria-pressed="${!!e.l}">${e.l?'Fixiert':'Fixieren'}</button>${link(g)}</div></article>`}).join('')}
+$('plan').onclick=ev=>{const w=ev.target.closest('[data-ra]');if(w)return setzeArt(+w.dataset.rt,w.dataset.ra);const b=ev.target.closest('[data-a]');if(!b)return;const t=+b.closest('.tag').dataset.t,a=b.dataset.a;
   if(a=='k')kiOeffne(t,true);else if(a=='w')tausche(t);else if(a=='zs'||a=='zd')tauscheTeil(t,a[1]);else if(a=='l')aendere(p=>p.e[t].l=!p.e[t].l);else oeffne(t,a,a=='m')};
 
 // Gericht, Beilage oder Dessert aus der Liste wählen, einzeln oder zufällig aus der gefilterten Auswahl
@@ -140,7 +154,7 @@ const zuViel=(p,t,g)=>zaehlt(g)&&p.days.filter(x=>x!=t).map(x=>dich(p.e[x]?.m)).
 const grenze=()=>`nicht möglich, höchstens ${cfg.max} ${cfg.fischzaehlt?'Fleisch- und Fischgerichte':'Fleischgerichte'} pro Woche`;
 const verboten=(g,m)=>[...allergene(g,m).filter(a=>cfg.ohne.includes(a)).map(a=>'enthält '+ALLERGENE[a]),!cfg.schwein&&g.art=='s'?'enthält Schweinefleisch':''].filter(Boolean);
 // kette: ganzes Menü in drei Schritten, zuerst das Gericht, dann Beilage und Dessert
-function oeffne(t,a,kette){wahl={t,a,kette};wf='alle';$('wtitel').textContent=(a=='m'?'Gericht':a=='s'?'Beilage':'Dessert')+' für '+TAGE[t];$('wsuche').value='';
+function oeffne(t,a,kette){wahl={t,a,kette};wf=a=='m'&&aktuell().arten?.[t]||'alle';$('wtitel').textContent=(a=='m'?'Gericht':a=='s'?'Beilage':'Dessert')+' für '+TAGE[t];$('wsuche').value='';
   const e=aktuell().e[t]||{},da=a=='s'?bei(e.s):a=='d'?des(e.d):null;
   $('wschritt').hidden=!kette;$('wschritt').textContent=`Schritt ${'msd'.indexOf(a)+1} von 3${a=='m'?'':'. Dein Gericht: '+dich(e.m).n}`;
   $('wlass').hidden=!kette||!da;$('wlass').textContent=da?`${da.n} nehmen`:'';$('wzuf').className=kette&&da?'':'p';
@@ -159,7 +173,7 @@ function maleWahl(){const {t,a}=wahl,p=aktuell(),m=M(t),q=$('wsuche').value.trim
 $('wsuche').oninput=maleWahl;
 $('wfilter').onclick=e=>{const b=e.target.closest('[data-f]');if(b){wf=b.dataset.f;maleWahl()}};
 function setze(t,a,v,fest){if(!bereit)return;
-  aendere(p=>{const x=p.e[t]??={m:'',s:'',d:'',l:false};x[a]=v;if(a=='m'){x.l=fest;Object.assign(x,neueBeilagen(p,t,v))}});
+  aendere(p=>{const x=p.e[t]??={m:'',s:'',d:'',l:false};x[a]=v;if(a=='m'){x.l=fest;const k=dich(v).k;if(p.arten?.[t]&&p.arten[t]!=k)p.arten={...p.arten,[t]:k};Object.assign(x,neueBeilagen(p,t,v))}});
   toast(`${TAGE[t]}: ${a=='m'?menueText(aktuell().e[t]):(a=='s'?bei:des)(v).n}`)}
 $('wliste').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;setze(wahl.t,wahl.a,b.dataset.id,true);weiter()};
 $('wzuf').onclick=()=>{const v=wzuf[Math.random()*wzuf.length|0];if(!v)return;setze(wahl.t,wahl.a,v,false);weiter()};
@@ -292,12 +306,16 @@ function maleSaison(){const m=M(2);$('stitel').textContent='Saison im '+MON[m-1]
 /* ---------- Regeln ---------- */
 function maleRegeln(){
   const seg=(k,w)=>`<div class="seg">${w.map(x=>`<button class="t" id="r-${k}-${x}" data-k="${k}" data-v="${x}" aria-pressed="${cfg[k]==x}">${x}</button>`).join('')}</div>`,ja=(k,t)=>`<label class="zeile">${t}<input type="checkbox" id="r-${k}" data-j="${k}" ${cfg[k]?'checked':''}></label>`;
-  $('form').innerHTML=`<fieldset><legend>Pro Woche</legend><div class="zeile">Fleischgerichte, höchstens ${seg('max',[0,1,2])}</div><div class="zeile">Fischgerichte ab drei Tagen ${seg('fisch',[0,1])}</div>${ja('fischzaehlt','Fisch zählt zum Fleisch')}${ja('schwein','Schweinefleisch erlaubt')}${ja('suess','Süsse Hauptspeise erlaubt, höchstens eine')}
+  $('form').innerHTML=`<fieldset><legend>Pro Woche</legend><div class="zeile">Fleischgerichte, höchstens ${seg('max',[0,1,2])}</div><div class="zeile">Fischgerichte, höchstens ${seg('fisch',[0,1])}</div>${ja('fischzaehlt','Fisch zählt zum Fleisch')}${ja('schwein','Schweinefleisch erlaubt')}${ja('suess','Süsse Hauptspeise erlaubt, höchstens eine')}
 <p class="klein" style="margin-top:8px">Immer dabei: ab drei Tagen mindestens einmal Hülsenfrüchte, höchstens einmal Paniertes, täglich Gemüse oder Salat, Dessert meist Frucht.</p></fieldset>
+<fieldset><legend>Art pro Wochentag</legend>${TAGE.map((n,t)=>`<div class="rzeile"><span>${n}</span>${regler('ra',t,cfg.tagart?.[t])}</div>`).join('')}<p class="klein" style="margin-top:8px">Damit starten neue Wochen. «Zufall» heisst: Fleisch und Fisch kommen gar nicht bis höchstens so oft wie oben eingestellt. Für eine einzelne Woche stellst du den Regler direkt beim Tag.</p></fieldset>
 <fieldset><legend>Kinder am Tisch</legend>${TAGE.map((n,t)=>`<div class="zeile"><span>${n}<br><span class="klein">${kiText(kinderAm(cfg,t))}</span></span><button id="r-tag-${t}" data-tag="${t}" aria-label="Kinderzahl am ${n} ändern">Ändern</button></div>`).join('')}<p class="klein" style="margin-top:8px">Diese Zahlen gelten jede Woche. Für einen einzelnen Tag änderst du sie direkt im Wochenplan.${Object.keys(cfg.tagkids||{}).length?'':' Die Startzahlen sind ein Beispiel.'}</p></fieldset>
 <fieldset><legend>Allergene ganz weglassen</legend><div class="reihe">${['G','M','E','F','L','S','A'].map(k=>`<button class="t" id="r-o-${k}" data-o="${k}" aria-pressed="${cfg.ohne.includes(k)}">${ALLERGENE[k]}</button>`).join('')}</div><p class="klein" style="margin-top:10px">Die Allergene stammen aus den Hauptzutaten. Prüfe bei betroffenen Kindern immer die Packungen und das ganze Rezept. Die mitgelieferten Gerichte enthalten keine Nüsse und keinen Alkohol, die verlinkten Rezepte teilweise schon: beachte die Tipps.</p></fieldset>
 <fieldset><legend>Woher die Angaben kommen</legend><ul class="liste">${[['Rezepte: Swissmilk','https://www.swissmilk.ch/de/rezepte-kochideen/'],['Rezepte: Migusto','https://migusto.migros.ch/de'],['Rezepte: Betty Bossi','https://www.bettybossi.ch/de/rezepte/'],['Rezepte: FOOBY','https://fooby.ch/de/rezepte'],['Rezepte aus Schulküchen: DGE-Vernetzungsstelle Niedersachsen (PDF)','https://dgevesch-ni.de/wp-content/uploads/2025/09/Rezeptsammlung_Veggi-Mensa-Hits_Niedersachsen_2025.pdf'],['Rezepte: Love and Lemons (englisch)','https://www.loveandlemons.com/'],['Saison Gemüse: gemuese.ch','https://www.gemuese.ch/saisonkalender'],['Saison Früchte: Swissmilk','https://www.swissmilk.ch/de/rezepte-kochideen/was-hat-jetzt-saison-gemuese-fruechte-co/'],['Häufigkeiten: Leitfaden Gemeinschaftsgastronomie, Kanton Aargau','https://ag.ch/media/kanton-aargau/dgs/dokumente/gesellschaft/familie-gleichstellung/leitfaden/leitfaden-gemeinschaftsgastronomie-education-juni-2024-de.pdf'],['Portionen: Schweizerische Gesellschaft für Ernährung','https://www.sge-ssn.ch/media/Merkblatt_Ernaehrung_von_Kindern_2017.pdf']].map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul><p class="klein">Portionen sind Richtwerte. Die Stufe 13 bis 14 Jahre ist hochgerechnet.</p></fieldset>`}
-$('form').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tag)return kiOeffne(+b.dataset.tag,false);if(b.dataset.k)cfg[b.dataset.k]=+b.dataset.v;else if(b.dataset.o)cfg.ohne=cfg.ohne.includes(b.dataset.o)?cfg.ohne.replace(b.dataset.o,''):cfg.ohne+b.dataset.o;regelNeu(b.id)};
+$('form').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ra!=null){const t=+b.dataset.rt,a=b.dataset.ra,n=Object.entries(cfg.tagart||{}).filter(([x,k])=>+x!=t&&zaehlt({k})).length;if(a&&zaehlt({k:a})&&n>=cfg.max)return toast(zuVielText());
+    cfg.tagart={...cfg.tagart};if(a)cfg.tagart[t]=a;else delete cfg.tagart[t];return regelNeu(b.id)}
+  if(b.dataset.tag)return kiOeffne(+b.dataset.tag,false);if(b.dataset.k)cfg[b.dataset.k]=+b.dataset.v;else if(b.dataset.o)cfg.ohne=cfg.ohne.includes(b.dataset.o)?cfg.ohne.replace(b.dataset.o,''):cfg.ohne+b.dataset.o;regelNeu(b.id)};
 $('form').onchange=e=>{const d=e.target.dataset;if(d.j)cfg[d.j]=e.target.checked;regelNeu(e.target.id)};
 function regelNeu(f){sichern('settings/main',cfg);vorschlag={};male();if(f)$(f)?.focus()}
 

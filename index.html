@@ -100,6 +100,12 @@ body:is([data-s=gerichte],[data-s=saison],[data-s=regeln]) header :is(.tage,.rei
 @media(max-width:480px){.tag{grid-template-columns:104px 1fr;column-gap:14px}.tag h3{font-size:19px}nav a{font-size:14px}.ger{grid-template-columns:1fr}}
 @media(min-width:900px){.tag{grid-template-columns:168px 1fr auto}.tun{grid-column:auto;flex-direction:column;align-items:stretch;width:172px;margin:0}.tun a{justify-content:center}.tag h3{font-size:24px}}
 #sucheD .ch{display:flex;flex-wrap:wrap;gap:4px 16px}#sucheD .ch label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.regler{position:relative;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;padding:3px;border-radius:12px;background:var(--soft);border:1.5px solid var(--line);max-width:460px}
+.regler::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);transform:translateX(calc(var(--i)*100%));border-radius:9px;background:var(--rf,#635864)}
+.regler[data-w=vegi]{--rf:#2f7422}.regler[data-w=fleisch]{--rf:#a4452c}.regler[data-w=fisch]{--rf:#22688f}
+.regler button{position:relative;border:0;background:none;padding:0 2px;font-size:15px;color:var(--ink)}.regler button[aria-pressed=true]{color:#fff}
+.rzeile{padding-block:8px;font-weight:600}.rzeile .regler{margin-top:4px}
+@media(min-width:900px){.tag .regler{grid-column:2;width:100%}}
 .kopfz{gap:12px}.mw{display:flex;align-items:center;gap:4px}.mw .neu{flex:none;width:44px;min-height:40px;display:grid;place-items:center;color:var(--tief)}.mw .neu svg{width:18px;height:18px}
 </style></head><body data-zeit="wi">
 <header><div class="in">

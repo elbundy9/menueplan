@@ -41,7 +41,7 @@ function zeigeGeteilt(){const m=location.hash.match(/^#plan=([\w-]+)$/);if(!m)re
   catch{toast('Dieser Link enthält keinen lesbaren Menüplan.')}}
 $('teilJa').onclick=()=>{const {w,tage}=geteilt,k=wocheId(w),e={},ok=tage.filter(z=>z.g).sort((a,b)=>a.t-b.t);mo=w;
   for(const z of ok)e[z.t]={m:z.g.id,s:z.s?.id||'',d:z.d?.id||'',l:false};
-  $('teilD').close();aendere(p=>{p.days=ok.map(z=>z.t);p.e=e});toast('Der Plan ist übernommen.')};
+  $('teilD').close();aendere(p=>{p.days=ok.map(z=>z.t);p.e=e;p.arten={}});toast('Der Plan ist übernommen.')};
 addEventListener('hashchange',zeigeGeteilt);zeigeGeteilt();
 
 // Datensicherung als Datei

@@ -2,7 +2,7 @@
 const TAGE=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag'],KURZ=['Mo','Di','Mi','Do','Fr'];
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const STUFEN=[['a','5 bis 6 Jahre',.8],['b','7 bis 9 Jahre',1],['c','10 bis 12 Jahre',1.25],['d','13 bis 14 Jahre',1.45]];
-const STANDARD={days:[0,1,2,3,4],max:2,fisch:1,fischzaehlt:false,schwein:true,ohne:'',suess:true,kids:{a:6,b:10,c:6,d:2},vegi:3,tagkids:{},fav:{},weg:{}};
+const STANDARD={days:[0,1,2,3,4],max:2,fisch:1,fischzaehlt:false,schwein:true,ohne:'',suess:true,kids:{a:6,b:10,c:6,d:2},vegi:3,tagkids:{},tagart:{},fav:{},weg:{}};
 
 const inSaison=(s,m)=>{if(!s)return true;const [a,b]=s.split('-').map(Number);return a<=b?m>=a&&m<=b:m>=a||m<=b};
 function zutaten(ing,m){ // "rueebli 60,SAISON 120" -> [[key,menge],…]
@@ -26,23 +26,29 @@ function erlaubt(g,cfg,m){
   return !allergene(g,m).some(a=>cfg.ohne.includes(a))}
 
 // frueher: [{abstand:Wochen, ids:[…]}] – damit sich Gerichte nicht wiederholen
-function plane(mo,tage,cfg,alle,frueher,alt,seed){
+// arten: je Tag 'vegi', 'fleisch' oder 'fisch'. Fehlt der Eintrag, entscheidet der Zufall innerhalb der Höchstzahlen
+function plane(mo,tage,cfg,alle,frueher,alt,seed,arten={}){
   const rnd=zufall(seed),alt2=alt||{},pools={},fest={},frei=[];
   for(const t of tage){if(alt2[t]?.l)fest[t]=alt2[t];else frei.push(t);pools[t]=alle.filter(g=>erlaubt(g,cfg,monat(mo,t)))}
   const dich=id=>alle.find(g=>g.id==id),fg=Object.values(fest).map(e=>dich(e.m)).filter(Boolean);
   const hatF=fg.filter(g=>g.k=='fleisch').length,hatX=fg.filter(g=>g.k=='fisch').length,n=tage.length;
-  let zielX=Math.max(hatX,n>=3?cfg.fisch:0),zielF=Math.max(hatF,Math.min(cfg.max,n>=4?2:n>=2?1:0));
-  if(cfg.fischzaehlt)zielF=Math.max(hatF,Math.min(zielF,cfg.max-zielX));
-  if(cfg.fischzaehlt&&hatF+zielX>cfg.max)zielX=hatX;
+  // zuerst die von Hand gewählten Arten, soweit sie unter die Höchstzahl passen
+  const soll={};let nF=hatF,nX=hatX;const platz=()=>cfg.max-nF-(cfg.fischzaehlt?nX:0);
+  for(const t of frei){const a=arten[t];if(a=='vegi')soll[t]=a;
+    else if(a=='fleisch'){soll[t]=platz()>0?a:'vegi';if(soll[t]==a)nF++}
+    else if(a=='fisch'){soll[t]=!cfg.fischzaehlt||platz()>0?a:'vegi';if(soll[t]==a)nX++}}
+  const offen=frei.filter(t=>!soll[t]),bis=x=>rnd()*(Math.max(0,x)+1)|0,extra=[];
+  if(offen.length&&(!cfg.fischzaehlt||platz()>0)&&bis(Math.min(1,cfg.fisch-nX))){extra.push('fisch');nX++}
+  for(let i=bis(Math.min(platz(),n>=4?2:1,offen.length-extra.length));i>0;i--)extra.push('fleisch');
+  while(extra.length<offen.length)extra.push('vegi');
   let best=null,bw=1e9;
   const nah={};for(const f of frueher)for(const id of f.ids)nah[id]=Math.max(nah[id]||0,60/f.abstand);
   const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
   for(let v=0;v<500;v++){
-    const arten=[];for(let i=hatF;i<zielF;i++)arten.push('fleisch');for(let i=hatX;i<zielX;i++)arten.push('fisch');
-    while(arten.length<frei.length)arten.push('vegi');arten.length=frei.length;mix(arten);
+    mix(extra);const art1={...soll};offen.forEach((t,i)=>art1[t]=extra[i]);
     const plan={},benutzt=new Set(fg.map(g=>g.id));let ok=true;
     for(const t of tage)if(fest[t])plan[t]=dich(fest[t].m);
-    frei.forEach((t,i)=>{let p=pools[t].filter(g=>g.k==arten[i]&&!benutzt.has(g.id));
+    frei.forEach((t,i)=>{let p=pools[t].filter(g=>g.k==art1[t]&&!benutzt.has(g.id));
       if(!p.length)p=pools[t].filter(g=>g.k=='vegi'&&!benutzt.has(g.id));
       if(!p.length){ok=false;return}const g=p[rnd()*p.length|0];plan[t]=g;benutzt.add(g.id)});
     let w=ok?0:500;const st={},art={},x={h:0,b:0,z:0,u:0};let vor=null,vt=-9;
@@ -69,12 +75,12 @@ function dessert(g,m,cfg,weg,rnd,milch){
   const eigen=new Set(zutaten(g.ing,m).map(z=>z[0])),suess=(g.x||'').includes('z');
   return waehl(DESSERTS.filter(d=>erlaubt(d,{...cfg,weg:{},schwein:true},m)),d=>(weg.has(d.id)?60:0)+(d.a=='m'?(milch>=2||suess?50:4):0)+zutaten(d.ing,m).filter(([k])=>eigen.has(k)).length*25-zutaten(d.ing,m).filter(([k])=>ING[k].s).length*4,rnd)}
 
-function regeln(mo,tage,e,cfg,alle){
+function regeln(mo,tage,e,cfg,alle,arten={}){
   const gs=tage.map(t=>[t,alle.find(g=>g.id==e[t]?.m)]).filter(x=>x[1]),z=f=>gs.filter(([,g])=>f(g)).length;
   const fl=z(g=>g.k=='fleisch'),fi=z(g=>g.k=='fisch'),hu=z(g=>(g.x||'').includes('h')),pa=z(g=>(g.x||'').includes('b')),su=z(g=>(g.x||'').includes('z')),n=gs.length;
   const nichtS=gs.filter(([t,g])=>!passt(g,monat(mo,t))),st=new Set(gs.map(([,g])=>g.st)).size,zaehl=fl+(cfg.fischzaehlt?fi:0);
   const r=[[zaehl<=cfg.max,`${zaehl} von höchstens ${cfg.max} ${cfg.fischzaehlt?'Fleisch- und Fischgerichten':'Fleischgerichten'}`],
-    [fi<=1,`${fi}× Fisch`],[n-fl-fi>0||!n,`${n-fl-fi}× vegetarisch`],
+    [fi<=Math.max(1,tage.filter(t=>arten[t]=='fisch').length),`${fi}× Fisch`],[n-fl-fi>0||n<3,`${n-fl-fi}× vegetarisch`],
     [!nichtS.length,nichtS.length?`Nicht in Saison: ${nichtS.map(([,g])=>g.n).join(', ')}`:'Alles in Saison']];
   if(n>=3)r.push([hu>=1,hu?`${hu}× Hülsenfrüchte`:'Keine Hülsenfrüchte']);
   r.push([pa<=1,pa?`${pa}× paniert`:"nichts Paniertes"]);if(su)r.push([su<=1,`${su}× süsse Hauptspeise`]);
