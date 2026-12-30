@@ -325,17 +325,19 @@ const titel=()=>`Menüplan ${datum(mo)} bis ${datum(plus(mo,4),1)}`;
 $('kopie').onclick=()=>{const p=aktuell();kopiere(titel()+'\n\n'+p.days.map(t=>{const e=p.e[t]||{},g=dich(e.m),s=BEILAGEN.find(b=>b.id==e.s),d=DESSERTS.find(x=>x.id==e.d);return `${TAGE[t]}: ${g?g.n+' ('+ARTF[g.k][0]+')':'offen'}${s?'\n'+(s.a=='u'?'Vorher':'Dazu')+': '+s.n:''}${d?'\nDessert: '+d.n:''}`}).join('\n\n'))};
 $('kkopie').onclick=()=>{const p=aktuell();kopiere('Einkaufsliste, '+titel()+'\n\n'+kaufDaten().o.map(([n,z])=>n+'\n'+z.filter(x=>!p.ticks?.[x.k]).map(x=>`- ${x.q} ${x.n}`.replace('-  ','- ')).join('\n')).join('\n\n'))};
 let dl=null;const lade=()=>self.jspdf?Promise.resolve():new Promise((a,b)=>{const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=a;s.onerror=b;document.head.append(s)});
-function baue(){const d=new jspdf.jsPDF({unit:'mm',format:'a4'}),p=aktuell(),hx=getComputedStyle(document.body).getPropertyValue('--band').trim();
-  d.setFillColor(hx).rect(0,0,210,42,'F');d.setTextColor(255).setFont('helvetica','bold').setFontSize(30).text('Menüplan',16,21);d.setFont('helvetica','normal').setFontSize(15).text(`${datum(mo)} bis ${datum(plus(mo,4),1)}`,16,32);
-  const h=(297-42-24)/Math.max(p.days.length,3);
-  p.days.forEach((t,i)=>{const e=p.e[t]||{},g=dich(e.m),s=BEILAGEN.find(b=>b.id==e.s),ds=DESSERTS.find(x=>x.id==e.d);let y=42+i*h+12;
-    if(i)d.setDrawColor(210).line(16,42+i*h,194,42+i*h);
-    d.setTextColor(hx).setFont('helvetica','bold').setFontSize(15).text(TAGE[t],16,y);d.setTextColor(110).setFont('helvetica','normal').setFontSize(11).text(datum(plus(mo,t)),16,y+6);
-    if(!g)return;d.setTextColor(30).setFont('helvetica','bold').setFontSize(17);const z=d.splitTextToSize(g.n,132);d.text(z,60,y);y+=z.length*7;
-    d.setFont('helvetica','normal').setFontSize(12).setTextColor(60).text([s?.n,ds?.n].filter(Boolean).join('  ·  '),60,y,{maxWidth:134});y+=6;
-    d.setFontSize(10).setTextColor(110).text(d.splitTextToSize(ARTF[g.k][0]+(g.vn&&kinderAm(cfg,t,p).vegi?`, Vegi-Variante: ${g.vn}`:'')+'. Enthält: '+(algAlle(e,M(t)).join(', ')||'keine erfassten Allergene'),134),60,y+1)});
-  d.setFontSize(9).setTextColor(120).text('Zu jedem Essen gibt es Wasser. Änderungen vorbehalten. Bei Allergien bitte in der Küche nachfragen.',16,288);return d}
-$('pdf').onclick=async()=>{$('pdf').disabled=true;try{await lade();await dl.save({filename:'Menueplan-'+id()+'.pdf',data:baue().output('blob')});toast('Der Aushang ist gespeichert.')}
+// Gemüse und Früchte des Gerichts, die der Name nicht schon nennt (höchstens drei, für die Klammer auf dem Aushang)
+function klammer(g,m){const n=g.n.toLowerCase(),nie=/zwiebel|knoblauch|schalotte|zitrone|petersilie|schnittlauch|basilikum|kräuter|ingwer/i;
+  const z=zutaten(g.ing||'',m).filter(([k,q])=>ING[k]&&'gt'.includes(ING[k].g)&&q>=8&&!nie.test(ING[k].n)&&!n.includes(ING[k].n.toLowerCase().slice(0,5))&&!n.includes(ING[k].n.split(',')[0].toLowerCase().slice(-5))).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>ING[k].n.split(',')[0].replace(/ \(.*/,''));
+  return z.length?'('+[...new Set(z)].join(', ')+')':''}
+async function baue(){const p=aktuell(),z=x=>String(x).padStart(2,'0'),kurz=d=>`${z(d.getDate())}.${z(d.getMonth()+1)}.${z(d.getFullYear()%100)}`,fuss='Zu jedem Essen gibt es Wasser. Änderungen vorbehalten. Bei Allergien bitte in der Küche nachfragen.';
+  const tage=p.days.map(t=>{const e=p.e[t]||{},g=dich(e.m);if(!g)return {t,name:TAGE[t],zeilen:[['Noch offen']]};
+    return {t,name:TAGE[t],zeilen:[[bei(e.s)?.n],[g.n],[klammer(g,M(t))],[des(e.d)?.n],[g.vn&&kinderAm(cfg,t,p).vegi?'Vegi: '+g.vn:'','klein'],['Enthält: '+(algAlle(e,M(t)).join(', ')||'keine erfassten Allergene'),'klein']].filter(x=>x[0])}});
+  const woche=kurz(mo)+'–'+kurz(plus(mo,4)),bild=await aushangBild({woche,tage,fuss}),d=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  d.setProperties({title:titel()});
+  // unsichtbarer Text unter dem Bild, damit das PDF durchsuchbar und vorlesbar bleibt
+  d.setFont('helvetica','normal').setFontSize(9);d.text(d.splitTextToSize(['Menüplan, Woche '+woche.replace('–',' bis '),...tage.map(x=>x.name+': '+x.zeilen.map(y=>y[0]).join('; ')),fuss].join('\n'),180),15,20,{renderingMode:'invisible'});
+  d.addImage(bild.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);return d}
+$('pdf').onclick=async()=>{$('pdf').disabled=true;try{await lade();await dl.save({filename:'Menueplan-'+id()+'.pdf',data:(await baue()).output('blob')});toast('Der Aushang ist gespeichert.')}
   catch(e){if(e?.code!='declined')toast(e?.code=='host_unavailable'?'Diese App kann keine Dateien speichern. Öffne die Seite im Browser oder kopiere den Plan als Text.':'Das PDF konnte nicht gespeichert werden. Kopiere den Plan als Text.')}$('pdf').disabled=false};
 
 /* ---------- Rahmen ---------- */
