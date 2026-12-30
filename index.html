@@ -100,6 +100,7 @@ body:is([data-s=gerichte],[data-s=saison],[data-s=regeln]) header :is(.tage,.rei
 @media(max-width:480px){.tag{grid-template-columns:104px 1fr;column-gap:14px}.tag h3{font-size:19px}nav a{font-size:14px}.ger{grid-template-columns:1fr}}
 @media(min-width:900px){.tag{grid-template-columns:168px 1fr auto}.tun{grid-column:auto;flex-direction:column;align-items:stretch;width:172px;margin:0}.tun a{justify-content:center}.tag h3{font-size:24px}}
 #sucheD .ch{display:flex;flex-wrap:wrap;gap:4px 16px}#sucheD .ch label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.kopfz{gap:12px}
 </style></head><body data-zeit="wi">
 <header><div class="in">
 <h1>Wochen-Menüplan</h1>
@@ -118,7 +119,8 @@ body:is([data-s=gerichte],[data-s=saison],[data-s=regeln]) header :is(.tage,.rei
 <section id="s-saison" hidden><div class="in"><h2 id="stitel"></h2><p class="klein">Schweizer Saison mit Lagerware und gedecktem Anbau. Quellen: Verband Schweizer Gemüseproduzenten (gemuese.ch) und Swissmilk.</p><div class="sai" id="sai"></div></div></section>
 <section id="s-regeln" hidden><div class="in"><h2>Regeln und Kinder</h2><p class="klein">Neue Regeln gelten ab dem nächsten Würfeln, neue Kinderzahlen sofort.</p><div class="form" id="form"></div><div class="form" style="margin-top:22px"><fieldset><legend>App weitergeben</legend><p class="klein">Wer den Link öffnet, bekommt eine eigene leere App. Deine Pläne sind darin nicht zu sehen.</p><div class="reihe" style="margin-top:10px"><button id="appT">App teilen</button></div></fieldset><fieldset><legend>Daten sichern</legend><p class="klein">Alles bleibt auf diesem Gerät. Mit einer Datei sicherst du deine Pläne oder nimmst sie auf ein anderes Gerät mit.</p><div class="reihe" style="margin-top:10px"><button id="sichD">Sicherung speichern</button><button id="ladeD">Sicherung laden</button></div><input type="file" id="datei" accept=".json,application/json" hidden></fieldset></div></div></section>
 </main>
-<dialog id="wahl" aria-labelledby="wtitel"><div class="kopfz"><h2 id="wtitel"></h2><button data-zu>Schliessen</button></div><input id="wsuche" type="search" placeholder="Suchen" aria-label="Suchen"><ul class="liste" id="wliste" style="margin-top:10px"></ul></dialog>
+<dialog id="wahl" aria-labelledby="wtitel"><div class="kopfz"><h2 id="wtitel"></h2><button data-zu>Schliessen</button></div><input id="wsuche" type="search" placeholder="Suchen" aria-label="Suchen"><div class="filter" id="wfilter"></div><button class="p" id="wzuf" style="margin-top:10px">Zufällig aus dieser Auswahl</button><ul class="liste" id="wliste" style="margin-top:10px"></ul></dialog>
+<dialog id="planD" aria-labelledby="ptitel"><div class="kopfz"><h2 id="ptitel"></h2><button data-zu>Schliessen</button></div><p class="klein" id="pwoche"></p><ul class="liste" id="ptage" style="margin-top:10px"></ul></dialog>
 <dialog id="llD" aria-labelledby="ltitel"><div class="kopfz"><h2 id="ltitel">Neue Rezepte suchen</h2><button data-zu>Schliessen</button></div>
 <div class="reihe" role="group" aria-label="Wo suchen"><button class="t" data-q="web" aria-pressed="true">Internet</button><button class="t" data-q="ll" aria-pressed="false">Love and Lemons</button></div>
 <p class="klein" id="lltext" style="margin-top:8px"></p>
