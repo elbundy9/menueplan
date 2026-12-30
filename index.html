@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de-CH"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wochen-Menüplan</title>
+<meta name="description" content="Saisonale Mittagsmenüs für den Mittagstisch einer Schule, mit Einkaufsliste und Aushang.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#66224f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Rethink Sans";src:url(schrift.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161216);--ink:light-dark(#1f1720,#f5eef2);--mut:light-dark(#635864,#b9acb8);--line:light-dark(#e2dae1,#3a313a);--soft:light-dark(#f6f1f5,#231c23);--gut:light-dark(#1d6b3a,#7fd39c);--weh:light-dark(#b3201c,#ff9a90);--teller:light-dark(#fff,#f7f2ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{--band:#66224f;--akz:#ffc93c;--tief:light-dark(#66224f,#f0a9d3)}
+body[data-zeit=fr]{--band:#1f6a3f;--akz:#ffb3c4;--tief:light-dark(#1f6a3f,#8fdcae)}
+body[data-zeit=so]{--band:#b52a1c;--akz:#ffd84a;--tief:light-dark(#b52a1c,#ffab9c)}
+body[data-zeit=he]{--band:#a34406;--akz:#ffe08a;--tief:light-dark(#a34406,#ffb67f)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Rethink Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+h3{font-size:21px;line-height:1.2;font-weight:800}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--band);color:#fff;padding-block:22px 20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--akz);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+button.p{background:var(--akz);border-color:var(--akz);color:#24161f;font-weight:800}
+header button{background:transparent;border-color:#ffffff80;color:#fff}
+.woche{display:flex;align-items:center;gap:10px;margin-top:14px}
+.woche div{flex:1;text-align:center;font-weight:600;line-height:1.25}
+.woche b{display:block;font-size:clamp(16px,4.4vw,20px);white-space:nowrap;font-weight:800}
+.woche button{width:48px;font-size:22px;padding:0}
+.tage{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.tage button{padding:8px 0}
+.tage [aria-pressed=true]{background:#fff;color:var(--band);border-color:#fff}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header .reihe{margin-top:14px}header .p{flex:1 1 220px;background:var(--akz);border-color:var(--akz);color:#24161f}
+.klein{font-size:14px;color:var(--mut)}
+header .klein{color:#fff;margin-top:10px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:760px;padding-inline:4px}
+nav a{display:grid;place-items:center;min-height:50px;font-size:15px;font-weight:600;text-decoration:none;color:var(--mut);border-bottom:4px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--tief)}
+main{padding-block:22px 70px}
+section>.in>h2{margin-bottom:6px}
+.pruef{display:flex;flex-wrap:wrap;gap:4px 18px;padding:0;margin:0 0 6px;list-style:none;font-size:15px}
+.pruef li{display:flex;gap:6px;align-items:center;font-weight:500}
+.pruef svg{width:16px;height:16px;flex:none;color:var(--gut)}.pruef .nein,.pruef .nein svg{color:var(--weh)}
+.vor{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px}.vor p{flex:1 1 200px}
+.tag{display:grid;grid-template-columns:132px 1fr;gap:4px 18px;padding-block:22px;border-top:1px solid var(--line)}
+.tag>svg{width:100%;height:auto;align-self:start}
+.tag .txt{display:grid;gap:5px;align-content:start}
+.tag .dat{font-weight:600;color:var(--tief)}
+.tag dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px;align-items:baseline}
+dt{color:var(--mut)}dd{margin:0}
+dd button{min-height:32px;padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:4px;font-weight:500}
+.tun{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tun button,.tun a{font-size:15px}
+a{color:var(--tief)}.tun a{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px;font-weight:600}
+[aria-pressed=true].t{background:var(--tief);border-color:var(--tief);color:var(--bg)}
+.art{font-size:14px;font-weight:600}
+.art i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+.liste{list-style:none;margin:0;padding:0}
+.liste>li{border-top:1px solid var(--line);padding-block:10px}
+.kauf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:26px 40px;margin-top:18px}
+.kauf h3{margin-bottom:8px}
+.kauf label{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.kauf li{padding-block:0!important}.kauf b{font-weight:800;white-space:nowrap}
+.kauf input:checked~*{opacity:.45;text-decoration:line-through}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--tief);margin:0}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
+.filter{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:8px -4px}.filter button{flex:none}
+.ger{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.ger strong{font-size:17px;line-height:1.25;display:block}
+.ger .reihe button{font-size:14px;padding:6px 10px}
+.sai{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px 48px;margin-top:16px}
+.sz{display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:10px;align-items:center;min-height:32px;font-size:15px}
+.sz.aus{color:var(--mut)}
+.sz div{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
+.sz i{height:16px;border-radius:3px;background:var(--soft)}
+.kopf i{background:none;font-style:normal;font-size:13px;text-align:center;height:auto;color:var(--mut)}.kopf .jetzt{color:var(--ink);font-weight:800}
+.form{display:grid;gap:26px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));margin-top:16px}
+fieldset{border:0;margin:0;padding:0}legend{font-size:20px;font-weight:800;padding:0;margin-bottom:8px}
+.zeile{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:54px;border-top:1px solid var(--line)}
+.zeile input[type=number]{width:84px;text-align:center}
+.seg{display:flex;gap:6px;flex:none}.seg button{min-width:46px}
+dialog{width:min(620px,calc(100vw - 20px));max-height:88vh;border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:18px}
+dialog::backdrop{background:#150b13b0}
+dialog .kopfz{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px}dialog .kopfz button{flex:none}
+dialog .liste button{width:100%;text-align:left;border:0;padding:6px 4px;border-radius:6px}
+dialog .liste button small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+dialog .liste button:hover:enabled{background:var(--soft)}
+#neuF{display:grid;gap:14px}#neuF label{font-weight:600;display:grid;gap:4px}.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#neuF .ch{display:flex;flex-wrap:wrap;gap:6px 16px}#neuF .ch label{display:flex;gap:8px;align-items:center;min-height:36px;font-weight:500}
+#toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
+body:is([data-s=gerichte],[data-s=saison],[data-s=regeln]) header :is(.tage,.reihe){display:none}
+.zu button:not(#zur,#vorw),.zu .tun button{pointer-events:none;opacity:.55}
+@media(max-width:480px){.tag{grid-template-columns:104px 1fr;column-gap:14px}.tag h3{font-size:19px}nav a{font-size:14px}.ger{grid-template-columns:1fr}}
+@media(min-width:900px){.tag{grid-template-columns:168px 1fr auto}.tun{grid-column:auto;flex-direction:column;align-items:stretch;width:172px;margin:0}.tun a{justify-content:center}.tag h3{font-size:24px}}
+#sucheD .ch{display:flex;flex-wrap:wrap;gap:4px 16px}#sucheD .ch label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+</style></head><body data-zeit="wi">
+<header><div class="in">
+<h1>Wochen-Menüplan</h1>
+<div class="woche"><button id="zur" aria-label="Vorherige Woche">‹</button><div id="wtext"></div><button id="vorw" aria-label="Nächste Woche">›</button></div>
+<div class="tage" id="tage" role="group" aria-label="Aktive Wochentage"></div>
+<div class="reihe"><button class="p" id="neu">Neuen Plan würfeln</button><button id="rueck" hidden>Rückgängig</button><button id="tagstd" hidden>Diese Tage als Standard</button><button id="inst" hidden>App installieren</button></div>
+<p class="klein" id="stand" role="status">Gespeicherte Pläne werden geladen …</p>
+</div></header>
+<nav aria-label="Bereiche"><div class="in"><a href="#woche">Woche</a><a href="#einkauf">Einkauf</a><a href="#gerichte">Gerichte</a><a href="#saison">Saison</a><a href="#regeln">Regeln</a></div></nav>
+<main>
+<section id="s-woche"><div class="in"><div id="hinweis"></div><ul class="pruef" id="pruef" aria-label="Regeln dieser Woche"></ul><div id="plan"></div>
+<div class="reihe" id="raus"><button id="pdf" hidden>Aushang als PDF</button><button id="planT" class="p">Plan teilen</button><button id="kopie">Plan als Text kopieren</button></div></div></section>
+<section id="s-einkauf" hidden><div class="in"><h2>Einkaufsliste</h2><p class="klein" id="kinfo"></p><div class="kauf" id="kauf"></div><div class="reihe" style="margin-top:22px"><button id="kkopie">Liste kopieren</button><button id="kleer">Alle Häkchen entfernen</button></div></div></section>
+<section id="s-gerichte" hidden><div class="in"><div class="reihe" style="justify-content:space-between"><h2>Gerichte</h2><div class="reihe"><button id="llauf">Rezepte suchen</button><button class="p" id="eigen">Eigenes Gericht</button></div></div>
+<input id="suche" type="search" placeholder="Gericht oder Zutat suchen" aria-label="Gericht oder Zutat suchen" style="margin-top:12px"><div class="filter" id="filter"></div><p class="klein" id="anz"></p><ul class="liste" id="gliste"></ul></div></section>
+<section id="s-saison" hidden><div class="in"><h2 id="stitel"></h2><p class="klein">Schweizer Saison mit Lagerware und gedecktem Anbau. Quellen: Verband Schweizer Gemüseproduzenten (gemuese.ch) und Swissmilk.</p><div class="sai" id="sai"></div></div></section>
+<section id="s-regeln" hidden><div class="in"><h2>Regeln und Kinder</h2><p class="klein">Neue Regeln gelten ab dem nächsten Würfeln, neue Kinderzahlen sofort.</p><div class="form" id="form"></div><div class="form" style="margin-top:22px"><fieldset><legend>App weitergeben</legend><p class="klein">Wer den Link öffnet, bekommt eine eigene leere App. Deine Pläne sind darin nicht zu sehen.</p><div class="reihe" style="margin-top:10px"><button id="appT">App teilen</button></div></fieldset><fieldset><legend>Daten sichern</legend><p class="klein">Alles bleibt auf diesem Gerät. Mit einer Datei sicherst du deine Pläne oder nimmst sie auf ein anderes Gerät mit.</p><div class="reihe" style="margin-top:10px"><button id="sichD">Sicherung speichern</button><button id="ladeD">Sicherung laden</button></div><input type="file" id="datei" accept=".json,application/json" hidden></fieldset></div></div></section>
+</main>
+<dialog id="wahl" aria-labelledby="wtitel"><div class="kopfz"><h2 id="wtitel"></h2><button data-zu>Schliessen</button></div><input id="wsuche" type="search" placeholder="Suchen" aria-label="Suchen"><ul class="liste" id="wliste" style="margin-top:10px"></ul></dialog>
+<dialog id="llD" aria-labelledby="ltitel"><div class="kopfz"><h2 id="ltitel">Neue Rezepte suchen</h2><button data-zu>Schliessen</button></div>
+<div class="reihe" role="group" aria-label="Wo suchen"><button class="t" data-q="web" aria-pressed="true">Internet</button><button class="t" data-q="ll" aria-pressed="false">Love and Lemons</button></div>
+<p class="klein" id="lltext" style="margin-top:8px"></p>
+<form id="llF" class="reihe" style="margin-top:10px;flex-wrap:nowrap"><input id="llq" type="search" maxlength="120" aria-label="Rezepte suchen"><button class="p" style="flex:none">Suchen</button></form>
+<div class="filter"><button class="t" id="llsai" aria-pressed="true">Jahreszeit</button><button class="t" data-llk="dairy free" aria-pressed="false">Ohne Milch</button><button class="t" data-llk="gluten free" aria-pressed="false">Ohne Gluten</button></div>
+<p id="llinfo" role="status" class="klein"></p><ul class="liste" id="llliste"></ul></dialog>
+<dialog id="sucheD" aria-labelledby="sutitel"><div class="kopfz"><h2 id="sutitel">Neue Rezepte suchen</h2><button data-zu>Schliessen</button></div>
+<form id="sucheF"><div class="reihe" style="flex-wrap:nowrap"><input id="sq" type="search" maxlength="120" aria-label="Rezepte suchen" placeholder="Zum Beispiel Auflauf mit Poulet"><button class="p" style="flex:none">Suchen</button></div>
+<div class="ch" style="margin-top:10px"><label><input type="checkbox" id="s-sai" checked>Jahreszeit</label><label><input type="checkbox" id="s-m">Ohne Milch</label><label><input type="checkbox" id="s-g">Ohne Gluten</label></div></form>
+<ul class="liste" id="sliste"></ul>
+<p class="klein" style="margin:14px 0 10px">Hast du etwas gefunden? Teile die Seite im Browser mit der installierten App «Menüplan», oder trage das Gericht selber ein.</p><button id="sneu">Gericht eintragen</button></dialog>
+<dialog id="teilD" aria-labelledby="ttitel"><div class="kopfz"><h2 id="ttitel">Geteilter Menüplan</h2><button data-zu>Schliessen</button></div><p id="teilW" style="font-weight:600"></p><ul class="liste" id="teilL" style="margin:8px 0 12px"></ul><p class="klein" id="teilH" style="margin-bottom:12px"></p><button class="p" id="teilJa">In meine App übernehmen</button></dialog>
+<dialog id="ladeDlg" aria-labelledby="lztitel"><div class="kopfz"><h2 id="lztitel">Sicherung laden</h2><button data-zu>Abbrechen</button></div><p id="ladeT" style="margin-bottom:14px"></p><button class="p" id="ladeJa">Sicherung laden</button></dialog>
+<dialog id="kiD" aria-labelledby="ktitel"><div class="kopfz"><h2 id="ktitel"></h2><button data-zu>Schliessen</button></div>
+<form id="kiF"><div id="ki-felder"></div><p id="ki-summe" role="status" style="font-weight:600;margin:8px 0 14px"></p><div class="reihe"><button class="p" id="ki-heute" value="heute">Nur für diesen Tag</button><button id="ki-tag" value="tag"></button><button id="ki-alle" value="alle">Für alle Wochentage</button></div></form></dialog>
+<dialog id="neuD" aria-labelledby="ntitel"><div class="kopfz"><h2 id="ntitel">Eigenes Gericht</h2><button data-zu>Schliessen</button></div>
+<form id="neuF"><p class="vor" id="n-hin" style="margin:0" hidden></p><label>Name<input id="n-name" required maxlength="90"></label>
+<div class="zwei"><label>Art<select id="n-art"><option value="v">Vegetarisch</option><option value="r">Rind</option><option value="p">Poulet</option><option value="s">Schwein</option><option value="w">Anderes Fleisch</option><option value="f">Fisch</option></select></label>
+<label>Sättigung<select id="n-st"></select></label><label>Saison von<select id="n-von"></select></label><label>Saison bis<select id="n-bis"></select></label></div>
+<div><b>Merkmale</b><div class="ch"><label><input type="checkbox" id="n-h">Hülsenfrüchte</label><label><input type="checkbox" id="n-b">Paniert</label><label><input type="checkbox" id="n-z">Süss</label></div></div>
+<div><b>Allergene</b><div class="ch" id="n-alg"></div></div>
+<label>Zutaten pro Kind (7 bis 9 Jahre), eine pro Zeile<textarea id="n-zut" rows="4" placeholder="50 g Hörnli&#10;75 g Rindshackfleisch"></textarea></label>
+<label>Rezept oder Seite<input id="n-quelle" maxlength="200" placeholder="Zum Beispiel Tiptopf, Seite …"></label>
+<button class="p">Gericht speichern</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="data.js"></script><script src="logic.js"></script><script src="app.js"></script><script src="web.js"></script>
+</body></html>
