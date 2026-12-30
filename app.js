@@ -57,8 +57,13 @@ $('tage').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=+b
     const alt=p.e[t],g=alt&&dich(alt.m),fl=p.days.filter(x=>x!=t&&dich(p.e[x]?.m)?.k=='fleisch').length;
     if(!g||g.k=='fleisch'&&fl>=cfg.max)p.e[t]=plane(mo,p.days,cfg,alle(),frueher(),fest,zuf())[t]||{m:'',s:'',d:''}}})};
 $('tagstd').onclick=()=>{cfg.days=[...aktuell().days];sichern('settings/main',cfg);vorschlag={};male();toast('Neue Wochen starten mit diesen Tagen.')};
+const bei=id=>BEILAGEN.find(y=>y.id==id),des=id=>DESSERTS.find(y=>y.id==id),menueText=e=>[dich(e.m)?.n,bei(e.s)?.n,des(e.d)?.n].filter(Boolean).join(', ');
+// Beilage und Dessert, die zum Gericht passen und sich von den bisherigen und den anderen Tagen unterscheiden
+function neueBeilagen(p,t,gid){const g=dich(gid),m=M(t),r=zufall(zuf()),w=f=>new Set(p.days.map(y=>p.e[y]?.[f])),milch=p.days.filter(y=>y!=t&&des(p.e[y]?.d)?.a=='m').length;
+  return {s:beilage(g,m,cfg,w('s'),r),d:dessert(g,m,cfg,w('d'),r,milch)}}
+function tauscheTeil(t,a){const g=aktuell().e[t]?.m;if(g)aendere(p=>{const v=neueBeilagen(p,t,g)[a];if(!v||v==p.e[t][a])return toast('Keine andere passende Auswahl gefunden.');p.e[t][a]=v;toast(`${TAGE[t]}: ${(a=='s'?bei:des)(v).n}`)})}
 function tausche(t){aendere(p=>{const fest={};for(const x of p.days)if(x!=t&&p.e[x])fest[x]={...p.e[x],l:true};
-  const alt=p.e[t]?.m,n=plane(mo,p.days,{...cfg,weg:{...cfg.weg,[alt]:1}},alle(),frueher(),fest,zuf())[t];if(n?.m){p.e[t]=n;toast(`${TAGE[t]}: ${dich(n.m).n}`)}else toast('Kein anderes passendes Gericht gefunden.')})}
+  const alt=p.e[t]?.m,n=plane(mo,p.days,{...cfg,weg:{...cfg.weg,[alt]:1}},alle(),frueher(),fest,zuf())[t];if(n?.m){p.e[t]={...n,...neueBeilagen(p,t,n.m)};toast(`Neues Menü für ${TAGE[t]}: ${menueText(p.e[t])}`)}else toast('Kein anderes passendes Gericht gefunden.')})}
 
 /* ---------- Kinderzahl ---------- */
 let kiW={};
@@ -103,6 +108,7 @@ function teller(g,e,m){
 
 /* ---------- Anzeige ---------- */
 const haken='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5 6.2 13 14 3.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',kreuz='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
+const tauschI='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 0 1 12.5-2.5L17 7M17 3v4h-4M17 12a7 7 0 0 1-12.5 2.5L3 13M3 17v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const art=g=>`<span class="art"><i style="background:${ARTF[g.k][1]}"></i>${ARTF[g.k][0]}${(g.x||'').includes('h')?' mit Hülsenfrüchten':''}</span>`;
 const mitSaison=(g,m)=>g.eigen||!g.ing.includes('SAISON')?'':MIX[m].split(' ').map(k=>ING[k].n.replace(', frisch','')).join(', ').replace(/, ([^,]*)$/,' und $1');
 const link=g=>g.eigen?(/^https:\/\//.test(g.quelle||'')?`<a href="${esc(g.quelle)}" target="_blank" rel="noopener">Rezept</a>`:''):`<a href="${g.url}" target="_blank" rel="noopener">Rezept${ll(g)?' (englisch)':/\.pdf/.test(g.url)?' (PDF)':''}</a>`;
@@ -113,13 +119,13 @@ function maleWoche(){const p=aktuell(),k=id(),neu=!plaene[k];
   if($('merken'))$('merken').onclick=()=>{plaene[k]=p;delete vorschlag[k];sichern('plans/'+k,p);male()};
   $('pruef').innerHTML=regeln(mo,p.days,p.e,cfg,alle()).map(([ok,t])=>`<li class="${ok?'':'nein'}">${ok?haken:kreuz}${esc(t)}</li>`).join('');
   $('plan').innerHTML=p.days.map(t=>{const e=p.e[t]||{},g=dich(e.m),m=M(t),d=plus(mo,t);
-    if(!g)return `<article class="tag" data-t="${t}"><div></div><div class="txt"><p class="dat">${TAGE[t]}, ${datum(d)}</p><h3>Kein passendes Gericht</h3><p>Wähle selber eines oder lockere die Regeln, zum Beispiel bei den Allergenen.</p></div><div class="tun"><button data-a="m">Aus Liste wählen</button></div></article>`;
+    if(!g)return `<article class="tag" data-t="${t}"><div></div><div class="txt"><p class="dat">${TAGE[t]}, ${datum(d)}</p><h3>Kein passendes Gericht</h3><p>Wähle selber eines oder lockere die Regeln, zum Beispiel bei den Allergenen.</p></div><div class="tun"><button data-a="m">Menü aus Liste</button></div></article>`;
     const s=BEILAGEN.find(b=>b.id==e.s),ds=DESSERTS.find(x=>x.id==e.d),ki=kinderAm(cfg,t,p),sg=mitSaison(g,m);
     return `<article class="tag" data-t="${t}">${teller(g,e,m)}<div class="txt"><p class="dat">${TAGE[t]}, ${datum(d)}</p><h3>${esc(g.n)}</h3>${art(g)}
-<dl><dt>Kinder</dt><dd><button data-a="k" aria-label="Kinderzahl ändern, jetzt ${kiText(ki)}">${kiText(ki)}</button></dd>${sg?`<dt>Gemüse</dt><dd>${sg}</dd>`:''}<dt>${s?.a=='u'?'Vorher':'Dazu'}</dt><dd><button data-a="s">${s?s.n:'Beilage wählen'}</button></dd><dt>Dessert</dt><dd><button data-a="d">${ds?ds.n:'Dessert wählen'}</button></dd>${g.vn&&ki.vegi?`<dt>Vegi</dt><dd>${g.vn}</dd>`:''}<dt>Enthält</dt><dd>${algAlle(e,m).join(', ')||'keine erfassten Allergene'}</dd>${g.tip?`<dt>Tipp</dt><dd>${esc(g.tip)}</dd>`:''}${g.eigen&&g.quelle&&!link(g)?`<dt>Quelle</dt><dd>${esc(g.quelle)}</dd>`:''}</dl></div>
-<div class="tun"><button data-a="w">Zufällig wechseln</button><button data-a="m">Aus Liste wählen</button><button class="t" data-a="l" aria-pressed="${!!e.l}">${e.l?'Fixiert':'Fixieren'}</button>${link(g)}</div></article>`}).join('')}
+<dl><dt>Kinder</dt><dd><button data-a="k" aria-label="Kinderzahl ändern, jetzt ${kiText(ki)}">${kiText(ki)}</button></dd>${sg?`<dt>Gemüse</dt><dd>${sg}</dd>`:''}<dt>${s?.a=='u'?'Vorher':'Dazu'}</dt><dd class="mw"><button data-a="s">${s?s.n:'Beilage wählen'}</button><button class="neu" data-a="zs" aria-label="Beilage zufällig wechseln" title="Beilage zufällig wechseln">${tauschI}</button></dd><dt>Dessert</dt><dd class="mw"><button data-a="d">${ds?ds.n:'Dessert wählen'}</button><button class="neu" data-a="zd" aria-label="Dessert zufällig wechseln" title="Dessert zufällig wechseln">${tauschI}</button></dd>${g.vn&&ki.vegi?`<dt>Vegi</dt><dd>${g.vn}</dd>`:''}<dt>Enthält</dt><dd>${algAlle(e,m).join(', ')||'keine erfassten Allergene'}</dd>${g.tip?`<dt>Tipp</dt><dd>${esc(g.tip)}</dd>`:''}${g.eigen&&g.quelle&&!link(g)?`<dt>Quelle</dt><dd>${esc(g.quelle)}</dd>`:''}</dl></div>
+<div class="tun"><button data-a="w">Ganzes Menü zufällig</button><button data-a="m">Menü aus Liste</button><button class="t" data-a="l" aria-pressed="${!!e.l}">${e.l?'Fixiert':'Fixieren'}</button>${link(g)}</div></article>`}).join('')}
 $('plan').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const t=+b.closest('.tag').dataset.t,a=b.dataset.a;
-  if(a=='k')kiOeffne(t,true);else if(a=='w')tausche(t);else if(a=='l')aendere(p=>p.e[t].l=!p.e[t].l);else oeffne(t,a)};
+  if(a=='k')kiOeffne(t,true);else if(a=='w')tausche(t);else if(a=='zs'||a=='zd')tauscheTeil(t,a[1]);else if(a=='l')aendere(p=>p.e[t].l=!p.e[t].l);else oeffne(t,a,a=='m')};
 
 // Gericht, Beilage oder Dessert aus der Liste wählen, einzeln oder zufällig aus der gefilterten Auswahl
 const WF={alle:'Alle',vegi:'Vegetarisch',fleisch:'Fleisch',fisch:'Fisch',fav:'Favoriten'};let wf='alle',wzuf=[];
@@ -127,7 +133,14 @@ const zaehlt=g=>g.k=='fleisch'||cfg.fischzaehlt&&g.k=='fisch';
 const zuViel=(p,t,g)=>zaehlt(g)&&p.days.filter(x=>x!=t).map(x=>dich(p.e[x]?.m)).filter(x=>x&&zaehlt(x)).length>=cfg.max;
 const grenze=()=>`nicht möglich, höchstens ${cfg.max} ${cfg.fischzaehlt?'Fleisch- und Fischgerichte':'Fleischgerichte'} pro Woche`;
 const verboten=(g,m)=>[...allergene(g,m).filter(a=>cfg.ohne.includes(a)).map(a=>'enthält '+ALLERGENE[a]),!cfg.schwein&&g.art=='s'?'enthält Schweinefleisch':''].filter(Boolean);
-function oeffne(t,a){wahl={t,a};wf='alle';$('wtitel').textContent=(a=='m'?'Gericht':a=='s'?'Beilage':'Dessert')+' für '+TAGE[t];$('wsuche').value='';maleWahl();$('wahl').showModal();$('wahl').scrollTop=0}
+// kette: ganzes Menü in drei Schritten, zuerst das Gericht, dann Beilage und Dessert
+function oeffne(t,a,kette){wahl={t,a,kette};wf='alle';$('wtitel').textContent=(a=='m'?'Gericht':a=='s'?'Beilage':'Dessert')+' für '+TAGE[t];$('wsuche').value='';
+  const e=aktuell().e[t]||{},da=a=='s'?bei(e.s):a=='d'?des(e.d):null;
+  $('wschritt').hidden=!kette;$('wschritt').textContent=`Schritt ${'msd'.indexOf(a)+1} von 3${a=='m'?'':'. Dein Gericht: '+dich(e.m).n}`;
+  $('wlass').hidden=!kette||!da;$('wlass').textContent=da?`${da.n} nehmen`:'';$('wzuf').className=kette&&da?'':'p';
+  maleWahl();if(!$('wahl').open)$('wahl').showModal();$('wahl').scrollTop=0}
+function weiter(){const {t,a,kette}=wahl,n=kette&&{m:'s',s:'d'}[a];if(n)return oeffne(t,n,true);$('wahl').close();if(kette)toast(`Neues Menü für ${TAGE[t]}: ${menueText(aktuell().e[t])}`)}
+$('wlass').onclick=()=>weiter();
 function maleWahl(){const {t,a}=wahl,p=aktuell(),m=M(t),q=$('wsuche').value.trim().toLowerCase(),jetzt=p.e[t]?.[a];let l=a=='m'?alle():a=='s'?BEILAGEN:DESSERTS;
   $('wfilter').hidden=a!='m';$('wfilter').innerHTML=Object.entries(WF).map(([k,n])=>`<button class="t" data-f="${k}" aria-pressed="${k==wf}">${n}</button>`).join('');
   l=l.filter(g=>sucht(g,q,m)&&(a!='m'||wf=='alle'||(wf=='fav'?cfg.fav[g.id]:g.k==wf))).map(g=>({g,sai:passt(g,m),zu:a=='m'&&zuViel(p,t,g),da:a=='m'&&p.days.some(x=>x!=t&&p.e[x]?.m==g.id)})).sort((x,y)=>y.sai-x.sai||x.g.n.localeCompare(y.g.n,'de'));
@@ -140,11 +153,10 @@ function maleWahl(){const {t,a}=wahl,p=aktuell(),m=M(t),q=$('wsuche').value.trim
 $('wsuche').oninput=maleWahl;
 $('wfilter').onclick=e=>{const b=e.target.closest('[data-f]');if(b){wf=b.dataset.f;maleWahl()}};
 function setze(t,a,v,fest){if(!bereit)return;
-  aendere(p=>{const x=p.e[t]??={m:'',s:'',d:'',l:false};x[a]=v;if(a=='m'){x.l=fest;const g=dich(v),r=zufall(zuf()),w=f=>new Set(p.days.filter(y=>y!=t).map(y=>p.e[y]?.[f]));
-    const frei=y=>y&&erlaubt(y,{...cfg,weg:{}},M(t)),s=BEILAGEN.find(y=>y.id==x.s);if(!frei(s)||(s.a=='u')!=(g.x||'').includes('z'))x.s=beilage(g,M(t),cfg,w('s'),r);if(!frei(DESSERTS.find(y=>y.id==x.d)))x.d=dessert(g,M(t),cfg,w('d'),r,0)}});
-  toast(`${TAGE[t]}: ${(a=='m'?dich(v):[...BEILAGEN,...DESSERTS].find(y=>y.id==v)).n}`)}
-$('wliste').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;$('wahl').close();setze(wahl.t,wahl.a,b.dataset.id,true)};
-$('wzuf').onclick=()=>{const v=wzuf[Math.random()*wzuf.length|0];if(!v)return;$('wahl').close();setze(wahl.t,wahl.a,v,false)};
+  aendere(p=>{const x=p.e[t]??={m:'',s:'',d:'',l:false};x[a]=v;if(a=='m'){x.l=fest;Object.assign(x,neueBeilagen(p,t,v))}});
+  toast(`${TAGE[t]}: ${a=='m'?menueText(aktuell().e[t]):(a=='s'?bei:des)(v).n}`)}
+$('wliste').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;setze(wahl.t,wahl.a,b.dataset.id,true);weiter()};
+$('wzuf').onclick=()=>{const v=wzuf[Math.random()*wzuf.length|0];if(!v)return;setze(wahl.t,wahl.a,v,false);weiter()};
 // Von der Menüliste auf einen Tag der angezeigten Woche setzen
 let plang=null;
 function einplanen(gid){const g=dich(gid),p=aktuell();if(!g)return;plang=gid;$('ptitel').textContent=g.n;$('pwoche').textContent=`Auf welchen Tag? Woche vom ${datum(mo)} bis ${datum(plus(mo,4),1)}`;
