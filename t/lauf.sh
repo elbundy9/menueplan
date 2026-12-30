@@ -2,7 +2,7 @@
 P=io.github.elbundy9.menueplan; mkdir -p o
 bild(){ adb exec-out screencap -p > o/$1.png; }
 baum(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml o/$1.xml >/dev/null; }
-tipp(){ baum x; xy=$(python3 - "$1" <<'P'
+tipp(){ baum x; sleep 2; baum x; xy=$(python3 - "$1" <<'P'
 import re,sys
 s=open('o/x.xml',encoding='utf-8').read()
 for n in re.findall(r'<node [^>]*>',s):
@@ -17,4 +17,9 @@ adb shell am start -n $P/.MainActivity; sleep 3; adb shell input swipe 500 1500 
 adb shell am start -a android.intent.action.SEND -t text/plain -n $P/.MainActivity --es android.intent.extra.TEXT "https://example.org/rezept" --es android.intent.extra.SUBJECT "Testrezept"; sleep 4; bild 4
 adb shell am start -a android.intent.action.SEND -t text/plain -n $P/.MainActivity --es android.intent.extra.TEXT "https://elbundy9.github.io/menueplan/#plan=eyJ3IjpbMjAyNiwxMSwyOF0sInQiOltbMCwia3VlcmJpc3Jpc290dG8iLCJjaGljb3JlZXNhbGF0Iiwid2ludGVyc2FsYXQiXV19"; sleep 4; bild 5
 adb shell am force-stop $P; adb shell svc wifi disable; adb shell svc data disable; sleep 2; adb shell cmd uimode night yes; adb shell am start -W -n $P/.MainActivity; sleep 5; bild 6
+adb shell svc wifi enable; adb shell svc data enable; adb uninstall $P; sleep 8; adb install t/alt.apk; adb shell am start -W -n $P/.MainActivity; sleep 25; bild 7; echo "NACHGELADEN:"; adb shell run-as $P find files/web -type f | head -30
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 5; bild 8
 adb logcat -d | grep -iE "AndroidRuntime|$P|chromium.*(error|CONSOLE)" | tail -40; adb logcat -d > o/log.txt
+
+sudo apt-get install -y -q imagemagick >/dev/null 2>&1
+montage o/[1-8].png -tile 8x1 -geometry 300x+4+0 -quality 60 o/alle.jpg; echo BILDSTART; base64 -w 200 o/alle.jpg; echo BILDENDE
