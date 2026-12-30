@@ -40,7 +40,7 @@ async function aushangBild({woche,tage,fuss}){
   const brich=(t,b)=>{const o=[];let z='';for(const w of t.split(/(?<= )|(?<=[a-zäöü]-)(?=[A-ZÄÖÜ])/)){const n=z+w;if(c.measureText(n.trimEnd()).width>b&&z){o.push(z.trimEnd());z=w}else z=n}if(z)o.push(z.trimEnd());
     // «mit» und «und» nicht am Zeilenende stehen lassen
     for(let i=0;i<o.length-1;i++){const m=o[i].match(/^(.+) (mit|und|an|auf|vom|in)$/);if(m&&c.measureText(m[2]+' '+o[i+1]).width<=b){o[i]=m[1];o[i+1]=m[2]+' '+o[i+1]}}return o};
-  const setze=g=>tage.map((d,i)=>{const [,,b,h]=L.f[i];let y=0;const o=[];for(const [t,art]of d.zeilen){const s=art=='klein'?Math.max(g*.62,3.300):g;c.font=`${s}px ${F.hand}`;if(art=='klein'&&o.at(-1)?.[3]!='klein')y+=1;for(const z of brich(t,b-15)){y+=s*(art=='klein'?1.150:1.220);o.push([z,s,y,art])}}return {o,h:y,ok:y<=h-21*(tage.length<3?1.200:1)&&o.every(x=>{c.font=`${x[1]}px ${F.hand}`;return c.measureText(x[0]).width<=b-10})}});
+  const setze=g=>tage.map((d,i)=>{const [,,b,h]=L.f[i];let y=0;const o=[];for(const [t,art]of d.zeilen){const s=art=='klein'?Math.max(g*.62,3.300):g;c.font=`${s}px ${F.hand}`;if(art=='klein'&&o[o.length-1]?.[3]!='klein')y+=1;for(const z of brich(t,b-15)){y+=s*(art=='klein'?1.150:1.220);o.push([z,s,y,art])}}return {o,h:y,ok:y<=h-21*(tage.length<3?1.200:1)&&o.every(x=>{c.font=`${x[1]}px ${F.hand}`;return c.measureText(x[0]).width<=b-10})}});
   let g=tage.length<3?10.500:8.400,s;do{s=setze(g);g-=.15}while(!s.every(x=>x.ok)&&g>4.200);
   // helle Flächen
   tage.forEach((d,i)=>{const [x,y,b,h]=L.f[i],r=[.52,.46,.5,.48,.54][i%5];c.fillStyle='#f6f7f9';c.beginPath();

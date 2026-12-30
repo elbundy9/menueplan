@@ -8,12 +8,15 @@
 <style>
 @font-face{font-family:"Londrina Solid";src:url(aushang-kopf.woff2);font-weight:900}@font-face{font-family:Pacifico;src:url(aushang-tag.woff2)}@font-face{font-family:"Patrick Hand";src:url(aushang-hand.woff2)}
 @font-face{font-family:"Rethink Sans";src:url(schrift.woff2) format("woff2");font-weight:400 800;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#161216);--ink:light-dark(#1f1720,#f5eef2);--mut:light-dark(#635864,#b9acb8);--line:light-dark(#e2dae1,#3a313a);--soft:light-dark(#f6f1f5,#231c23);--gut:light-dark(#1d6b3a,#7fd39c);--weh:light-dark(#b3201c,#ff9a90);--teller:light-dark(#fff,#f7f2ee)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#1f1720;--mut:#635864;--line:#e2dae1;--soft:#f6f1f5;--gut:#1d6b3a;--weh:#b3201c;--teller:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161216;--ink:#f5eef2;--mut:#b9acb8;--line:#3a313a;--soft:#231c23;--gut:#7fd39c;--weh:#ff9a90;--teller:#f7f2ee}}
+:root[data-theme=dark]{--bg:#161216;--ink:#f5eef2;--mut:#b9acb8;--line:#3a313a;--soft:#231c23;--gut:#7fd39c;--weh:#ff9a90;--teller:#f7f2ee}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body{--band:#66224f;--akz:#ffc93c;--tief:light-dark(#66224f,#f0a9d3)}
-body[data-zeit=fr]{--band:#1f6a3f;--akz:#ffb3c4;--tief:light-dark(#1f6a3f,#8fdcae)}
-body[data-zeit=so]{--band:#b52a1c;--akz:#ffd84a;--tief:light-dark(#b52a1c,#ffab9c)}
-body[data-zeit=he]{--band:#a34406;--akz:#ffe08a;--tief:light-dark(#a34406,#ffb67f)}
+body{--tief:var(--tl);--band:#66224f;--akz:#ffc93c;--tl:#66224f;--td:#f0a9d3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body{--tief:var(--td)}}:root[data-theme=dark] body{--tief:var(--td)}
+body[data-zeit=fr]{--band:#1f6a3f;--akz:#ffb3c4;--tl:#1f6a3f;--td:#8fdcae}
+body[data-zeit=so]{--band:#b52a1c;--akz:#ffd84a;--tl:#b52a1c;--td:#ffab9c}
+body[data-zeit=he]{--band:#a34406;--akz:#ffe08a;--tl:#a34406;--td:#ffb67f}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Rethink Sans",system-ui,sans-serif;overflow-x:clip}
@@ -156,5 +159,6 @@ body:is([data-s=gerichte],[data-s=saison],[data-s=regeln]) header :is(.tage,.rei
 <label>Rezept oder Seite<input id="n-quelle" maxlength="200" placeholder="Zum Beispiel Tiptopf, Seite …"></label>
 <button class="p">Gericht speichern</button></form></dialog>
 <div id="toast" role="status" hidden></div>
+<script>try{new Function('var a={};a.b??=a?.c')}catch(e){document.body.innerHTML='<p style="font:18px/1.5 sans-serif;padding:32px 20px;max-width:32em">Die Anzeige auf diesem Gerät ist zu alt für den Menüplan. Öffne den Play Store und aktualisiere «Android System WebView» und «Chrome». Starte den Menüplan danach neu.</p>'}</script>
 <script src="data.js"></script><script src="logic.js"></script><script src="aushang.js"></script><script src="app.js"></script><script src="web.js"></script>
 </body></html>
