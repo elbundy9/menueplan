@@ -1,6 +1,6 @@
 # Menüplan für iPhone und iPad
 
-Expo-App (SDK 58), die den Wochen-Menüplan aus dem Hauptordner als iOS-App ausliefert. Verteilt wird sie über TestFlight, ohne Mac. Mindestversion: iOS 17.5, weil das Design die CSS-Funktion `light-dark()` braucht.
+Expo-App (SDK 58), die den Wochen-Menüplan aus dem Hauptordner als iOS-App ausliefert. Verteilt wird sie über TestFlight, ohne Mac. Mindestversion: iOS 16.4 (Vorgabe von Expo SDK 58).
 
 ## Aufbau
 
@@ -16,7 +16,8 @@ Gewählt wurde das Einbetten statt einer nativ neu gebauten Oberfläche: Web und
 Nötig sind ein Konto bei [Expo](https://expo.dev/signup), eine Mitgliedschaft im [Apple Developer Program](https://developer.apple.com/programs/) und ein Computer mit Node.js (Windows, Mac oder Linux).
 
 ```sh
-cd mobile
+git clone https://github.com/elbundy9/menueplan
+cd menueplan/mobile
 npm install
 npx eas-cli@latest login
 npx eas-cli@latest init
