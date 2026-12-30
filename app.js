@@ -62,8 +62,14 @@ const bei=id=>BEILAGEN.find(y=>y.id==id),des=id=>DESSERTS.find(y=>y.id==id),menu
 function neueBeilagen(p,t,gid){const g=dich(gid),m=M(t),r=zufall(zuf()),w=f=>new Set(p.days.map(y=>p.e[y]?.[f])),milch=p.days.filter(y=>y!=t&&des(p.e[y]?.d)?.a=='m').length;
   return {s:beilage(g,m,cfg,w('s'),r),d:dessert(g,m,cfg,w('d'),r,milch)}}
 function tauscheTeil(t,a){const g=aktuell().e[t]?.m;if(g)aendere(p=>{const v=neueBeilagen(p,t,g)[a];if(!v||v==p.e[t][a])return toast('Keine andere passende Auswahl gefunden.');p.e[t][a]=v;toast(`${TAGE[t]}: ${(a=='s'?bei:des)(v).n}`)})}
-function tausche(t){aendere(p=>{const fest={};for(const x of p.days)if(x!=t&&p.e[x])fest[x]={...p.e[x],l:true};
-  const alt=p.e[t]?.m,n=plane(mo,p.days,{...cfg,weg:{...cfg.weg,[alt]:1}},alle(),frueher(),fest,zuf())[t];if(n?.m){p.e[t]={...n,...neueBeilagen(p,t,n.m)};toast(`Neues Menü für ${TAGE[t]}: ${menueText(p.e[t])}`)}else toast('Kein anderes passendes Gericht gefunden.')})}
+// Zufälliges Menü aus der ganzen Liste: erlaubt, in Saison, ohne neue Regelverstösse und möglichst noch nicht gezeigt
+const gezeigt={};
+function tausche(t){aendere(p=>{const jetzt=p.e[t]?.m,m=M(t),k=id()+t,z=gezeigt[k]??=new Set(),fehler=e=>regeln(mo,p.days,e,cfg,alle()).filter(x=>!x[0]).length;
+  const alt=jetzt?fehler(p.e):99,woche=new Set(p.days.map(x=>p.e[x]?.m)),nah=new Set(frueher().filter(f=>f.abstand<=2).flatMap(f=>f.ids));if(jetzt)z.add(jetzt);
+  const l=alle().filter(g=>!woche.has(g.id)&&erlaubt(g,cfg,m)&&!zuViel(p,t,g)),gut=l.filter(g=>fehler({...p.e,[t]:{m:g.id}})<=alt);
+  let w=gut.length?gut:l;if(!w.length)return toast('Kein anderes passendes Menü gefunden.');
+  if(w.every(g=>z.has(g.id)))z.clear();w=w.filter(g=>!z.has(g.id));const neu=w.filter(g=>!nah.has(g.id));if(neu.length)w=neu;
+  const g=w[Math.random()*w.length|0];p.e[t]={m:g.id,l:false,...neueBeilagen(p,t,g.id)};toast(`Neues Menü für ${TAGE[t]}: ${menueText(p.e[t])}`)})}
 
 /* ---------- Kinderzahl ---------- */
 let kiW={};
@@ -123,7 +129,7 @@ function maleWoche(){const p=aktuell(),k=id(),neu=!plaene[k];
     const s=BEILAGEN.find(b=>b.id==e.s),ds=DESSERTS.find(x=>x.id==e.d),ki=kinderAm(cfg,t,p),sg=mitSaison(g,m);
     return `<article class="tag" data-t="${t}">${teller(g,e,m)}<div class="txt"><p class="dat">${TAGE[t]}, ${datum(d)}</p><h3>${esc(g.n)}</h3>${art(g)}
 <dl><dt>Kinder</dt><dd><button data-a="k" aria-label="Kinderzahl ändern, jetzt ${kiText(ki)}">${kiText(ki)}</button></dd>${sg?`<dt>Gemüse</dt><dd>${sg}</dd>`:''}<dt>${s?.a=='u'?'Vorher':'Dazu'}</dt><dd class="mw"><button data-a="s">${s?s.n:'Beilage wählen'}</button><button class="neu" data-a="zs" aria-label="Beilage zufällig wechseln" title="Beilage zufällig wechseln">${tauschI}</button></dd><dt>Dessert</dt><dd class="mw"><button data-a="d">${ds?ds.n:'Dessert wählen'}</button><button class="neu" data-a="zd" aria-label="Dessert zufällig wechseln" title="Dessert zufällig wechseln">${tauschI}</button></dd>${g.vn&&ki.vegi?`<dt>Vegi</dt><dd>${g.vn}</dd>`:''}<dt>Enthält</dt><dd>${algAlle(e,m).join(', ')||'keine erfassten Allergene'}</dd>${g.tip?`<dt>Tipp</dt><dd>${esc(g.tip)}</dd>`:''}${g.eigen&&g.quelle&&!link(g)?`<dt>Quelle</dt><dd>${esc(g.quelle)}</dd>`:''}</dl></div>
-<div class="tun"><button data-a="w">Ganzes Menü zufällig</button><button data-a="m">Menü aus Liste</button><button class="t" data-a="l" aria-pressed="${!!e.l}">${e.l?'Fixiert':'Fixieren'}</button>${link(g)}</div></article>`}).join('')}
+<div class="tun"><button data-a="w">Anderes Menü</button><button data-a="m">Menü aus Liste</button><button class="t" data-a="l" aria-pressed="${!!e.l}">${e.l?'Fixiert':'Fixieren'}</button>${link(g)}</div></article>`}).join('')}
 $('plan').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const t=+b.closest('.tag').dataset.t,a=b.dataset.a;
   if(a=='k')kiOeffne(t,true);else if(a=='w')tausche(t);else if(a=='zs'||a=='zd')tauscheTeil(t,a[1]);else if(a=='l')aendere(p=>p.e[t].l=!p.e[t].l);else oeffne(t,a,a=='m')};
 

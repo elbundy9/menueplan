@@ -1,4 +1,4 @@
-const V='menueplan-f9309009c6',D=['./','index.html','app.js','data.js','logic.js','web.js','jspdf.umd.min.js','schrift.woff2','manifest.webmanifest','icon-192.png','icon-512.png','icon-maske.png'];
+const V='menueplan-3b6a6e3a7c',D=['./','index.html','app.js','data.js','logic.js','web.js','jspdf.umd.min.js','schrift.woff2','manifest.webmanifest','icon-192.png','icon-512.png','icon-maske.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(D.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('menueplan-')&&x!=V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin)return;
