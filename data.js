@@ -115,7 +115,14 @@ oel|Rapsöl (ml)|v|||#f0c93c
 zucker|Zucker|v|||#fbf8f0
 tkspinat|Spinat, tiefgekühlt|t|||#2f7a35
 tkerbsen|Erbsen, tiefgekühlt|t|||#6fb33d
-tkbeeren|Beeren, tiefgekühlt|t|||#a72a50`.split('\n').forEach(z=>{const [k,n,g,s,a,c,u]=z.split('|');ING[k]={n,g,s,a:a||'',c,u:u||''}});
+tkbeeren|Beeren, tiefgekühlt|t|||#a72a50
+kuchenteig|Kuchenteig|v||G|#d9b06c
+pastetli|Blätterteig-Pastetli|v||GM|#d8a44f
+gnocchi|Kartoffel-Gnocchi|v||GE|#e8cf8e
+tortellini|Tortellini, vegetarisch gefüllt|v||GEM|#e6c36f
+hirse|Hirse|v|||#e9c95f
+cornflakes|Cornflakes, ungezuckert|v||G|#dd9a2f
+orange|Orangen (Import)|g|12-4||#f39a1e`.split('\n').forEach(z=>{const [k,n,g,s,a,c,u]=z.split('|');ING[k]={n,g,s,a:a||'',c,u:u||''}});
 
 const GRUPPEN={g:'Gemüse und Früchte',f:'Fleisch und Fisch',m:'Milchprodukte und Eier',v:'Vorrat',t:'Tiefkühler'};
 const ALLERGENE={G:'Gluten',M:'Milch',E:'Ei',F:'Fisch',L:'Sellerie',S:'Soja',A:'Sesam',N:'Nüsse',P:'Erdnüsse',X:'Senf'};
@@ -255,7 +262,54 @@ linseneintopf|Linseneintopf mit Rüebli und Kartoffeln|v|kartoffel|h|linsegruen 
 spinatpasta|Penne mit Spinat und Cherrytomaten|v|pasta||penne 50,spinat 70,tomate 60,rahm 15,kaese 20,zwiebel 15||In 25 Minuten fertig.|SM2021_DIVE_19/pasta-mit-spinat/
 sommergschwellti|Gschwellti mit Ratatouille-Quark|v|kartoffel||kartoffel 250,quark 100,peperoni 30,gurke 30,zwiebel 10||Kalt vorzubereiten, gut an heissen Tagen.|https://swissmilk.ch/de/rezepte/LM201107_76/gschwellti-mit-ratatouille-quark
 pizokel|Quarkpizokel mit Rahmspinat|v|teig||mehl 50,quark 45,ei 0.7,tkspinat 90,rahm 20,kaese 12,zwiebel 12||Geht mit tiefgekühltem Spinat das ganze Jahr.|SM2026_DIVE_31/quarkpizokel/
-sugo|Penne mit Tomatensugo und Mozzarella|v|pasta||penne 55,pelati 110,rueebli 30,zwiebel 20,mozzarella 40||Rüebli fein in den Sugo raffeln.|SM2023_SUGR_08/tomatensauce/`.split('\n').map(z=>{
+sugo|Penne mit Tomatensugo und Mozzarella|v|pasta||penne 55,pelati 110,rueebli 30,zwiebel 20,mozzarella 40||Rüebli fein in den Sugo raffeln.|SM2023_SUGR_08/tomatensauce/
+knoepflitopf|Knöpfli-Gemüse-Eintopf|v|teig||mehl 60,ei 0.6,milch 15,SAISON 130,apfel 20,zwiebel 12,bouillon 40,rahm 25||Ohne Speck gerechnet. Knöpfli am Vortag kochen, dann geht es schnell.|LM201501_18/knoepfli-gemuese-eintopf/
+kaeseknoepfli|Käseknöpfli mit Kürbis und Äpfeln|v|teig||mehl 65,ei 0.7,kaese 22,kuerbis 60,apfel 70,zwiebel 10,butter 5||Äpfel nur kurz mitbraten, damit sie ganz bleiben.|LM201309_68/apfel-kuerbis-gemuese-mit-kaeseknoepfli/
+capuns|Capuns aus dem Ofen|v|teig||krautstiel 90,mehl 55,milch 55,ei 0.5,kaese 22,rahm 25,zwiebel 5||Ohne Salsiz gerechnet. Kinder können beim Einrollen helfen.|SM2019_DIVE_15/capuns-aus-dem-ofen/
+kabisknoepfli|Knöpfli-Pfanne mit Kabis|v|teig||mehl 60,ei 0.6,kabis 90,zwiebel 15,kaese 18,oel 5||Ohne Speck gerechnet. Kabis fein hobeln und weich dämpfen.|https://swissmilk.ch/de/rezepte/LM200910_60_B/kabis-knoepfli-pfanne
+zucchettiburger|Zucchetti-Kichererbsen-Burger|v|brot|h|kicher 70,zucchetti 50,mehl 8,brot 70,tomate 40,kopfsalat 10,oel 7||Ohne Pinienkerne und Nussöl gerechnet. Tätschli im Ofen backen.|https://migusto.migros.ch/de/rezepte/zucchetti-kichererbsen-burger/114495
+linsenwrap|Wraps mit Linsenhummus, Rüebli und Randen|v|brot|h|linsegruen 35,sesam 8,tortilla 80,rueebli 30,randen 45,rotkabis 20,kopfsalat 15,oel 5||Kinder füllen ihren Wrap selbst.|https://migusto.migros.ch/de/rezepte/linsen-hummus-wrap/19460468
+bohnenburger2|Bohnen-Broccoli-Tätschli mit Tomate und Mozzarella|v|getreide|h|borlotti 70,broccoli 55,couscous 35,ei 0.4,mozzarella 25,tomate 50,oel 6||Mit Mozzarella statt Burrata gerechnet. Im Ofen backen.|https://migusto.migros.ch/de/rezepte/bohnen-broccoli-burger
+kichertaetschli|Kichererbsen-Tätschli mit Ofenkartoffeln|v|kartoffel|h|kicher 90,kartoffel 200,zwiebel 10,mehl 12,ei 0.2,oel 8||Statt Fertigfrites Kartoffelschnitze auf dem Blech backen.|https://migusto.migros.ch/de/rezepte/kichererbsentaetschli-mit-pommes-frites
+linsentaetschli|Linsen-Tätschli mit Rüebligemüse und Joghurtsauce|v|kartoffel|h|linsegruen 40,paniermehl 18,ei 0.4,rueebli 110,kartoffel 150,joghurt 35,oel 7||Masse 15 Minuten ruhen lassen, dann hält sie besser.|https://migusto.migros.ch/de/rezepte/linsentaetschli-mit-salat/19533652
+linsenburger|Linsenburger mit Rüebli und Käse|v|brot|h|linserot 35,rueebli 40,mozzarella 18,mehl 14,ei 0.2,brot 70,kopfsalat 10,tompuree 8,oel 6||Linsen gut abtropfen lassen, sonst wird die Masse zu weich.|SM2024_DIVE_34/linsenburger/
+quiche|Saisongemüse-Quiche|v|teig||kuchenteig 70,SAISON 140,ei 0.5,milch 50,kaese 15||Gemüse klein würfeln und vorher kurz dämpfen.|SM2020_DIVE_62/gemuesequiche/
+gnocchiauflauf|Gnocchi-Auflauf mit Spinat, Tomaten und Ricotta|v|kartoffel||gnocchi 130,tkspinat 80,tomate 55,ricotta 50,kaese 12,zwiebel 12||Gut am Vortag vorzubereiten.|LM200411_60_A/gnocchi-auflauf-mit-gemuese/
+ofengemuesequark|Ofenkartoffeln und Saisongemüse mit Quarkdip|v|kartoffel||kartoffel 200,SAISON 150,quark 80,oel 8||Auf zwei Blechen backen, damit das Gemüse nicht dämpft.|LM200803_40/ofengemuese-mit-quark-dip/
+pastetlivegi|Pastetli mit Quark-Gemüse-Füllung|v|teig||pastetli 60,quark 65,kaese 18,maisdose 40,lauch 40,tomate 35,zwiebel 10||Pastetli erst kurz vor dem Essen füllen.|LM201309_17/pastetli-vegetarisch-mit-quark-gemuese-fuellung/
+greenpie|Wurzelgemüse unter Spinat-Kartoffelstock|v|kartoffel||kartoffel 200,tkspinat 35,milch 25,butter 8,lauch 30,rueebli 60,sellerie 40,randen 30,tompuree 8,bouillon 50||Der grüne Kartoffelstock kommt bei Kindern als «Monsterhaube» gut an.|https://migusto.migros.ch/de/rezepte/green-sheperd-s-pie/19482016
+reislinsen|Reis-Linsen-Pfanne mit Broccoli|v|reis|h|reis 32,linsegruen 28,broccoli 90,zwiebel 25,oel 7||Mit Broccoli statt Romanesco, ohne Chili und mit Öl statt Butter gerechnet.|https://fooby.ch/de/rezepte/29386/reis-linsen-gemuesepfanne
+linsenlauch|Linsen-Lauch-Pfanne mit Brotwürfeli|v|brot|h|linsegruen 45,lauch 80,brot 50,zwiebel 12,bouillon 110,rahm 20,oel 6||Oliven getrennt anbieten, nicht alle Kinder mögen sie.|https://fooby.ch/de/rezepte/29649/linsen-lauch-pfanne
+wurzeleintopf|Wurzelgemüse-Eintopf mit Linsen|v|kartoffel|h|suesskart 90,pastinake 70,randen 45,linsegruen 35,zwiebel 12,oel 5||Ohne Wein gerechnet. Joghurt nach Wunsch dazu.|https://fooby.ch/de/rezepte/24219/gemuese-eintopf-mit-linsen
+hummustopf|Kartoffel-Rüebli-Eintopf mit Hummus|v|kartoffel|h|kartoffel 180,rueebli 60,kicher 80,pelati 80,sesam 5,zwiebel 12,oel 7||Ohne Pinienkerne gerechnet, Curry mild dosieren.|https://fooby.ch/de/rezepte/28593/gemuese-eintopf-mit-hummus
+kichercouscous|Tomaten-Eintopf mit Kichererbsen und Couscous|v|getreide|h|kicher 90,couscous 45,pelati 130,bouillon 90,zwiebel 12,oel 5||Alles in einem Topf, in 30 Minuten fertig.|https://fooby.ch/de/rezepte/27723/eintopf-mit-kichererbsen-und-perl-couscous
+suesslinsen|Süsskartoffel-Linsen-Tätschli mit Reis|v|reis|h|suesskart 90,linserot 35,reis 40,zwiebel 15,sesam 5,SAISON 80,oel 7||Masse eine Stunde kühl stellen, dann im Ofen backen.|https://fooby.ch/de/rezepte/20866/suesskartoffel-linsen-patties
+kuerbisdal|Kürbis-Dal mit Kartoffeln und Spinat|v|kartoffel|h|kuerbis 130,kartoffel 110,linsegruen 28,kokos 45,tkspinat 30,bouillon 35,zwiebel 12,oel 5||Ohne Cashewnüsse und mit mildem Curry gerechnet.|https://fooby.ch/de/rezepte/27588/kuerbis-dal
+reisauflauf|Gemüse-Reis-Auflauf|v|reis||reis 50,SAISON 140,milch 80,ei 0.4,butter 6,kaese 12||Auch gut mit Reis vom Vortag, wenn er rasch gekühlt wurde.|KB_BB_1995_101/gemueseauflauf/
+tortellini|Tortellini-Auflauf mit Gemüsesauce|v|pasta||tortellini 100,lauch 25,rueebli 40,sellerie 40,pelati 80,rahm 20,kaese 10,zwiebel 12||Vegetarische Füllung wählen und Allergene auf der Packung prüfen.|SM2022_DIVE_72/tortellini-auflauf/
+hirsebaellchen|Kartoffel-Hirse-Bällchen mit Broccolisauce|v|kartoffel|b|kartoffel 170,hirse 17,mehl 6,paniermehl 14,broccoli 70,quark 30,rueebli 30,cremefraiche 18,oel 6||Ohne Pesto gerechnet, weil Pesto oft Nüsse enthält.|https://api.swissmilk.ch/wp-content/uploads/2020/05/kita-kochen-fuer-kinder-kartoffel-hirse-baellchen-mit-broccoli-und-rueeblisauce-de.pdf
+rotebohnen|Rote-Bohnen-Bratlinge mit Peperoni-Mais-Gemüse|v|reis|h|kidney 80,tofu 25,paniermehl 20,sesam 5,peperoni 60,maisdose 50,reis 40,oel 7||Stammt aus einer Sammlung für Grossküchen und lässt sich gut vorbereiten.|https://proveg.org/de/vegane-rezepte/rote-bohnen-bratlinge-mit-paprika-mais-gemuese-und-vollkornreis
+pastetlipoulet|Pastetli mit Poulet und Erbsen|p|teig||pastetli 60,poulet 55,tkerbsen 55,champignon 40,rahm 35,bouillon 40,mehl 4,zwiebel 12|Pastetli mit Erbsen und Pilzen;tofu 70|Sauce und Pastetli bis zum Schöpfen getrennt halten.|https://migusto.migros.ch/de/rezepte/pastetli-mit-poulet-und-erbsen
+shepherd|Shepherd's Pie mit Rindfleisch und Erbsen|r|kartoffel||rindhack 60,kartoffel 200,rueebli 30,champignon 35,tkerbsen 30,milch 30,butter 8,tompuree 6,bouillon 30,zwiebel 12|Linsen unter Kartoffelstock;linsegruen 35|Mit Rind statt Lamm und ohne Speck gerechnet.|https://migusto.migros.ch/de/rezepte/shepherd-s-pie/18716107
+nuggets|Cornflakes-Poulet-Nuggets mit Gemüsereis|p|reis|b|pouletbrust 65,cornflakes 12,ei 0.2,reis 45,SAISON 80,bouillon 110,quark 45,oel 6|Cornflakes-Tofu mit Gemüsereis;tofu 75|Im Ofen statt in der Pfanne backen.|https://api.swissmilk.ch/wp-content/uploads/2020/07/kita-kochen-fuer-kinder-cornflakes-poulet-nuggets-mit-gemuesereis-de.pdf
+kuerbishack|Kartoffel-Kürbis-Auflauf mit Hackfleisch|r|kartoffel||rindhack 50,kartoffel 150,kuerbis 110,milch 12,butter 5,tompuree 8,bouillon 40,paniermehl 5,zwiebel 10|Kartoffel-Kürbis-Auflauf mit Linsen;linsegruen 35|Rezept aus der Kita- und Hortküche, gut vorzubereiten.|SM2019_KITA_03/kartoffel-kuerbis-auflauf-mit-hackfleisch/
+couscousauflauf|Couscous-Auflauf mit Kürbis und Poulet|p|getreide||pouletbrust 60,kuerbis 110,zucchetti 40,couscous 40,frischkaese 25,bouillon 30,zwiebel 15,oel 7|Couscous-Auflauf mit Kichererbsen;kicher 90|Ohne Mandeln gerechnet.|SM2018_ALLT_09/couscous-auflauf-mit-gemuese-und-poulet/
+bakedpotato|Ofenkartoffeln mit Gemüse-Hackfleischsauce|r|kartoffel||kartoffel 230,rindhack 50,SAISON 70,rueebli 20,pelati 60,tompuree 5,bouillon 25,zwiebel 10,oel 4|Ofenkartoffeln mit Linsensauce;linsegruen 35|Mit Bouillon statt Wein gerechnet.|SM2018_ALLT_02/baked-potatoes-mit-gemuese-hackfleischsauce/
+pouletgratin|Teigwaren-Gratin mit Poulet und Wurzelgemüse|p|pasta||penne 45,pouletbrust 60,rueebli 60,sellerie 30,lauch 15,tompuree 15,bouillon 35,rahm 30,kaese 14,zwiebel 10|Teigwaren-Gratin mit Linsen;linserot 35|Kinder können das Gemüse raffeln.|LM200604_70_A/poulet-gemuese-gratin-mit-teigwaren/
+hutspot|Hutspot, Rüebli-Kartoffel-Topf mit Rind|r|kartoffel||rind 75,rueebli 120,kartoffel 200,zwiebel 25|Rüebli-Kartoffel-Topf mit Bohnen;borlotti 90|Das Fleisch braucht gut zwei Stunden, am besten am Vortag kochen.|LM200405_54_B/hutspot-eintopf-mit-rindfleisch/
+orangenreis|Orangenreis mit Poulet|p|reis||reis 55,poulet 65,orange 60,rueebli 50,bouillon 40,zwiebel 8,oel 5|Orangenreis mit Tofu;tofu 75|Ohne Chili und mit Rüebli ergänzt.|https://bettybossi.ch/de/rezepte/rezept/orangenreis-mit-poulet-10001215
+kuerbislinsen|Kürbis-Linsen-Eintopf mit Pouletbällchen|p|brot|h|linsegruen 30,kuerbis 90,poulet 55,brot 45,tompuree 8,bouillon 150,zwiebel 12,oel 5|Kürbis-Linsen-Eintopf;linsegruen 20|Pouletfleisch fein hacken oder als Hackfleisch bestellen.|https://fooby.ch/de/rezepte/27025/kuerbis-linsen-eintopf-mit-hackbaellchen
+hackbohnen|Hacktätschli mit Bohnen, Mais und Reis|r|reis|h|rindhack 55,borlotti 25,maisdose 25,reis 45,SAISON 90,zwiebel 10,oel 5|Bohnen-Mais-Tätschli mit Reis;kidney 80|Nur mit Rind gerechnet, ohne Brät und Tabasco.|https://migusto.migros.ch/de/rezepte/hacktaetschli-mit-bohnen-und-mais
+fischcurry|Mildes Fischcurry mit Broccoli und Reis|f|reis||fischfilet 75,broccoli 100,kokos 50,reis 50,zwiebel 12,oel 5|Broccoli-Curry mit Kichererbsen;kicher 90|Nur milden Curry nehmen, Fisch erst am Schluss dazugeben.|https://migusto.migros.ch/de/rezepte/fischcurry-mit-broccoli
+fischkuerbis|Fisch mit Kürbis, Apfel und Couscous|f|getreide||fischfilet 75,kuerbis 100,apfel 60,couscous 50,zwiebel 12,butter 5,bouillon 20|Kürbis und Apfel mit Kichererbsen;kicher 90|Schmeckt leicht süsslich, gut für Kinder, die selten Fisch essen.|LM201210_92/fisch-mit-kuerbis-und-apfel/
+fischfenchel|Fisch-Fenchel-Gratin mit Kartoffeln|f|kartoffel||fischfilet 75,fenchel 110,kartoffel 160,milch 35,frischkaese 25,brot 15,butter 5|Fenchel-Gratin mit weissen Bohnen;borlotti 90|Fenchel fein hobeln und zuerst zugedeckt garen.|LM201411_72_B/fisch-fenchel-gratin/
+kartoffelfisch|Forelle in der Kartoffelkruste|f|kartoffel|b|fischfilet 75,kartoffel 180,ei 0.2,mehl 6,cremefraiche 25,SAISON 80,oel 7|Kartoffelplätzli mit Quark;quark 80|Auf dem Blech backen, so gelingen viele Portionen gleichzeitig.|KO2021_SBLV_04/fisch-mit-kartoffelkruste/
+fischragout|Safran-Fischragout auf Nudeln|f|pasta||nudeln 55,fischfilet 70,tomate 45,rahm 30,bouillon 60,kaese 6,zwiebel 8|Safran-Gemüse auf Nudeln;tkerbsen 70|Mit Bouillon statt Wein gerechnet.|LM200807_38/fischragout-auf-nudeln/
+fischtaetschli|Fischtätschli mit Kartoffelstock|f|kartoffel|b|fischfilet 75,cornflakes 13,ei 0.2,kartoffel 190,milch 30,butter 6,rueebli 60,oel 5|Linsentätschli mit Kartoffelstock;linserot 35|Den Fisch vor dem Hacken auf Gräten prüfen.|https://bettybossi.ch/de/rezepte/rezept/fischtatschli-10004194
+fischburger|Fisch-Gemüse-Burger im Vollkornbrot|f|brot|b|fischfilet 70,rueebli 25,fenchel 20,brot 85,ei 0.2,paniermehl 9,kopfsalat 10,joghurt 25,oel 6|Gemüseburger mit Bohnen;kidney 80|Kräuterjoghurt statt Mayonnaise dazu geben.|https://bettybossi.ch/de/rezepte/rezept/fisch-burger-10000699
+peperonifisch|Peperoni-Kartoffel-Topf mit Fisch|f|kartoffel||fischfilet 75,peperoni 100,kartoffel 130,apfel 60,rahm 15,bouillon 30,butter 4|Peperoni-Kartoffel-Topf mit Bohnen;borlotti 90|Die Fischstücke am Schluss nur noch ziehen lassen.|LM201209_89/peperoni-eintopf-mit-fischfilets/
+gelberreis|Fischknusperli mit gelbem Reis und Bohnen|f|reis|b|fischfilet 75,reis 50,bohnen 60,paniermehl 16,ei 0.3,mehl 6,bouillon 100,oel 7|Tofuknusperli mit gelbem Reis;tofu 75|Ohne Nüsse in der Panade gerechnet. Bohnen gut durchkochen.|https://migusto.migros.ch/de/rezepte/fisch-knusperli-mit-gelbem-reis
+tomatenfisch|Fisch-Tomaten-Käse-Gratin mit Reis|f|reis||fischfilet 75,tomate 130,kaese 12,paniermehl 6,reis 50,butter 5|Tomaten-Mozzarella-Gratin mit Reis;mozzarella 40|Saft der Tomaten abgiessen, bevor die Kruste daraufkommt.|LM200806_75_A/fisch-tomaten-kaese-gratin-low-carb/`.split('\n').map(z=>{
   const [id,n,art,st,x,ing,vegi,tip,l]=z.split('|');const [vn,vi]=(vegi||'').split(';');
   return {id,n,art,k:art=='f'?'fisch':art=='v'?'vegi':'fleisch',st,x,ing,vn:vn||'',vi:vi||'',tip,url:l.startsWith('http')?l:SM+l};
 });
@@ -283,7 +337,13 @@ peperonisticks|Peperoni und Gurke zum Knabbern|s|peperoni 40,gurke 35
 rueeblisuppe|Rüeblisuppe|u|rueebli 80,kartoffel 25,zwiebel 10,bouillon 150
 lauchsuppe|Lauch-Kartoffel-Suppe|u|lauch 50,kartoffel 45,bouillon 150,milch 20
 gemuesesuppe|Klare Suppe mit Saisongemüse|u|SAISON 80,bouillon 180
-zucchettisuppe|Zucchettisuppe|u|zucchetti 90,zwiebel 10,bouillon 130,cremefraiche 8`.split('\n').map(z=>{const [id,n,a,ing]=z.split('|');return {id,n,a,ing}});
+zucchettisuppe|Zucchettisuppe|u|zucchetti 90,zwiebel 10,bouillon 130,cremefraiche 8
+kuerbissuppe|Kürbissuppe|u|kuerbis 90,zwiebel 10,bouillon 130,rahm 8
+broccolisuppe|Broccolisuppe|u|broccoli 80,kartoffel 25,bouillon 140
+tomatensuppe|Tomatensuppe|u|pelati 120,rueebli 20,zwiebel 10,bouillon 80
+erbsensuppe|Grüne Erbsensuppe|u|tkerbsen 70,kartoffel 25,bouillon 140
+randenapfel|Randensalat mit Apfel|s|randen 60,apfel 25,oel 5
+wirzsalat|Wirzsalat mit Rüebli|s|wirz 45,rueebli 20,oel 5`.split('\n').map(z=>{const [id,n,a,ing]=z.split('|');return {id,n,a,ing}});
 
 // Dessert: id | Name | Art (f reine Frucht, m mit Milchprodukt) | Zutaten
 const DESSERTS=`apfel|Apfelschnitze|f|apfel 110
@@ -308,4 +368,10 @@ beerenjoghurt|Beeren-Joghurtbecher|m|himbeer 35,joghurt 80,quark 25,zucker 4
 rhabarber|Rhabarbercrème|m|rhabarber 90,quark 35,zucker 10
 heidelquark|Heidelbeerquark|m|heidelbeer 45,quark 60,zucker 4
 zwetschgenjoghurt|Zwetschgenjoghurt|m|zwetschge 60,joghurt 80
-traubenquark|Quark mit Trauben|m|traube 50,quark 60`.split('\n').map(z=>{const [id,n,a,ing]=z.split('|');return {id,n,a,ing}});
+traubenquark|Quark mit Trauben|m|traube 50,quark 60
+orangen|Orangenschnitze|f|orange 130
+orangensalat|Orangensalat mit Zimt|f|orange 120,zucker 2
+ofenapfel|Ofenapfel mit Quark|m|apfel 110,quark 40,honig 4
+mandarinenquark|Mandarinenquark|m|mandarine 60,quark 60,zucker 3
+aprikosenquark|Aprikosenquark|m|aprikose 65,quark 60,zucker 4
+apfelmusjoghurt|Joghurt mit Apfelmus|m|apfelmus 60,joghurt 80`.split('\n').map(z=>{const [id,n,a,ing]=z.split('|');return {id,n,a,ing}});
