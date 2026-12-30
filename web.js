@@ -1,6 +1,11 @@
 // Zusätze für die eigenständige Web-App: PDF, Rezeptsuche, Teilen, Datensicherung, Installation
 dl={save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
 $('pdf').hidden=$('pdf2').hidden=false;
+// In der Android-App (APK) übernimmt die Hülle das Speichern, Teilen und Kopieren
+const APK=self.Android;
+if(APK){dl.save=async({filename,data})=>{const u=await new Promise((a,b)=>{const f=new FileReader;f.onload=()=>a(f.result);f.onerror=b;f.readAsDataURL(data)});
+    const r=APK.speichere(filename,data.type||'application/octet-stream',u.slice(u.indexOf(',')+1));if(r=='wahl')throw {code:'declined'};if(r!='ok')throw Error(r)};
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>APK.kopiere(t)}})}
 
 const PORTALE=[['Swissmilk','swissmilk.ch'],['Migusto','migusto.migros.ch'],['Betty Bossi','bettybossi.ch'],['FOOBY','fooby.ch'],['Love and Lemons (englisch)','loveandlemons.com'],['Ganzes Internet','']];
 $('llauf').onclick=()=>$('sucheD').showModal();
@@ -17,7 +22,7 @@ $('sneu').onclick=()=>{$('sucheD').close();formular(null)};
   formular({n,art:'v',st:'pasta',saison:'',x:'',alg:'',quelle:u,zeilen:[]},'Ergänze Art, Zutaten pro Kind und Allergene aus dem Rezept und speichere das Gericht.')}}
 
 // Teilen: Der Plan steckt im Link hinter dem # und geht damit an keinen Server
-async function teile(d){if(navigator.share)try{return await navigator.share(d)}catch(e){if(e.name=='AbortError')return}
+async function teile(d){if(APK)return APK.teile(d.title,d.text+'\n'+d.url);if(navigator.share)try{return await navigator.share(d)}catch(e){if(e.name=='AbortError')return}
   try{await navigator.clipboard.writeText(d.url);toast('Der Link ist kopiert.')}catch{toast('Der Link konnte nicht kopiert werden.')}}
 const hier=location.origin+location.pathname;
 const zuText=x=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(x)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -45,7 +50,8 @@ $('teilJa').onclick=()=>{const {w,tage}=geteilt,k=wocheId(w),e={},ok=tage.filter
 addEventListener('hashchange',zeigeGeteilt);zeigeGeteilt();
 
 // Datensicherung als Datei
-$('sichD').onclick=()=>dl.save({filename:'Menueplan-Sicherung-'+new Date().toISOString().slice(0,10)+'.json',data:new Blob([JSON.stringify({app:'menueplan',v:1,cfg,plaene,eigene})],{type:'application/json'})});
+const sichere=async f=>{try{await dl.save(f);if(APK)toast('Die Sicherung liegt in den Downloads.')}catch(e){if(e?.code!='declined')toast('Die Sicherung konnte nicht gespeichert werden.')}};
+$('sichD').onclick=()=>sichere({filename:'Menueplan-Sicherung-'+new Date().toISOString().slice(0,10)+'.json',data:new Blob([JSON.stringify({app:'menueplan',v:1,cfg,plaene,eigene})],{type:'application/json'})});
 $('ladeD').onclick=()=>$('datei').click();
 const istObj=x=>!!x&&typeof x=='object'&&!Array.isArray(x);
 let einlesen=null;
@@ -60,5 +66,5 @@ let frage=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();frage=e;$('inst').hidden=false});
 addEventListener('appinstalled',()=>{$('inst').hidden=true;toast('Die App ist installiert.')});
 $('inst').onclick=async()=>{if(!frage)return;frage.prompt();await frage.userChoice;frage=null;$('inst').hidden=true};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!APK&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
