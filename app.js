@@ -26,7 +26,7 @@ async function start(){
   document.body.classList.add('zu');male();
   if(!self.claude?.use){ausLokal();return fertig()}
   let da=false;const uhr=setTimeout(()=>{if(!da&&!bereit){ausLokal();saveInfo='Speicher nicht erreichbar, Änderungen bleiben auf diesem Gerät';fertig()}},10000);
-  claude.use('downloads').then(d=>{if(d){dl=d;$('pdf').hidden=false}}).catch(()=>{});
+  claude.use('downloads').then(d=>{if(d){dl=d;$('pdf').hidden=$('pdf2').hidden=false}}).catch(()=>{});
   let x=null;try{x=await claude.use('db')}catch{}
   if(!x){clearTimeout(uhr);if(!bereit){ausLokal();fertig()}return}
   const geladen=new Set();
@@ -337,8 +337,8 @@ async function baue(){const p=aktuell(),z=x=>String(x).padStart(2,'0'),kurz=d=>`
   // unsichtbarer Text unter dem Bild, damit das PDF durchsuchbar und vorlesbar bleibt
   d.setFont('helvetica','normal').setFontSize(9);d.text(d.splitTextToSize(['Menüplan, Woche '+woche.replace('–',' bis '),...tage.map(x=>x.name+': '+x.zeilen.map(y=>y[0]).join('; ')),fuss].join('\n'),180),15,20,{renderingMode:'invisible'});
   d.addImage(bild.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);return d}
-$('pdf').onclick=async()=>{$('pdf').disabled=true;try{await lade();await dl.save({filename:'Menueplan-'+id()+'.pdf',data:(await baue()).output('blob')});toast('Der Aushang ist gespeichert.')}
-  catch(e){if(e?.code!='declined')toast(e?.code=='host_unavailable'?'Diese App kann keine Dateien speichern. Öffne die Seite im Browser oder kopiere den Plan als Text.':'Das PDF konnte nicht gespeichert werden. Kopiere den Plan als Text.')}$('pdf').disabled=false};
+$('pdf').onclick=$('pdf2').onclick=async()=>{const P=[$('pdf'),$('pdf2')],T=P[0].textContent;P.forEach(b=>{b.disabled=true;b.textContent='Aushang wird erstellt …'});try{await lade();await dl.save({filename:'Menueplan-'+id()+'.pdf',data:(await baue()).output('blob')});toast('Der Aushang ist gespeichert.')}
+  catch(e){if(e?.code!='declined')toast(e?.code=='host_unavailable'?'Diese App kann keine Dateien speichern. Öffne die Seite im Browser oder kopiere den Plan als Text.':'Das PDF konnte nicht gespeichert werden. Kopiere den Plan als Text.')}P.forEach(b=>{b.disabled=false;b.textContent=T})};
 
 /* ---------- Rahmen ---------- */
 const SEITEN=['woche','einkauf','gerichte','saison','regeln'];

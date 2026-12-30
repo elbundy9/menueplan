@@ -1,6 +1,6 @@
 // Zusätze für die eigenständige Web-App: PDF, Rezeptsuche, Teilen, Datensicherung, Installation
 dl={save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
-$('pdf').hidden=false;
+$('pdf').hidden=$('pdf2').hidden=false;
 
 const PORTALE=[['Swissmilk','swissmilk.ch'],['Migusto','migusto.migros.ch'],['Betty Bossi','bettybossi.ch'],['FOOBY','fooby.ch'],['Love and Lemons (englisch)','loveandlemons.com'],['Ganzes Internet','']];
 $('llauf').onclick=()=>$('sucheD').showModal();

@@ -37,7 +37,7 @@ header button{background:transparent;border-color:#ffffff80;color:#fff}
 .tage button{padding:8px 0}
 .tage [aria-pressed=true]{background:#fff;color:var(--band);border-color:#fff}
 .reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-header .reihe{margin-top:14px}header .p{flex:1 1 220px;background:var(--akz);border-color:var(--akz);color:#24161f}
+#pdf:not([hidden]){display:block;width:100%;margin-bottom:16px}header .reihe{margin-top:14px}header .p{flex:1 1 220px;background:var(--akz);border-color:var(--akz);color:#24161f}
 .klein{font-size:14px;color:var(--mut)}
 header .klein{color:#fff;margin-top:10px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -121,8 +121,8 @@ body:is([data-s=gerichte],[data-s=saison],[data-s=regeln]) header :is(.tage,.rei
 </div></header>
 <nav aria-label="Bereiche"><div class="in"><a href="#woche">Woche</a><a href="#einkauf">Einkauf</a><a href="#gerichte">Gerichte</a><a href="#saison">Saison</a><a href="#regeln">Regeln</a></div></nav>
 <main>
-<section id="s-woche"><div class="in"><div id="hinweis"></div><ul class="pruef" id="pruef" aria-label="Regeln dieser Woche"></ul><div id="plan"></div>
-<div class="reihe" id="raus"><button id="pdf" hidden>Aushang als PDF</button><button id="planT" class="p">Plan teilen</button><button id="kopie">Plan als Text kopieren</button></div></div></section>
+<section id="s-woche"><div class="in"><button id="pdf" class="p" hidden>Aushang als PDF speichern</button><div id="hinweis"></div><ul class="pruef" id="pruef" aria-label="Regeln dieser Woche"></ul><div id="plan"></div>
+<div class="reihe" id="raus"><button id="pdf2" class="p" hidden>Aushang als PDF speichern</button><button id="planT" class="p">Plan teilen</button><button id="kopie">Plan als Text kopieren</button></div></div></section>
 <section id="s-einkauf" hidden><div class="in"><h2>Einkaufsliste</h2><p class="klein" id="kinfo"></p><div class="kauf" id="kauf"></div><div class="reihe" style="margin-top:22px"><button id="kkopie">Liste kopieren</button><button id="kleer">Alle Häkchen entfernen</button></div></div></section>
 <section id="s-gerichte" hidden><div class="in"><div class="reihe" style="justify-content:space-between"><h2>Gerichte</h2><div class="reihe"><button id="llauf">Rezepte suchen</button><button class="p" id="eigen">Eigenes Gericht</button></div></div>
 <input id="suche" type="search" placeholder="Gericht oder Zutat suchen" aria-label="Gericht oder Zutat suchen" style="margin-top:12px"><div class="filter" id="filter"></div><p class="klein" id="anz"></p><ul class="liste" id="gliste"></ul></div></section>
