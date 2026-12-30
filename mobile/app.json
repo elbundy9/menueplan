@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Menüplan",
+    "slug": "menueplan",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#66224f",
+    "platforms": [
+      "ios"
+    ],
+    "ios": {
+      "bundleIdentifier": "io.github.elbundy9.menueplan",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "de",
+        "CFBundleLocalizations": [
+          "de"
+        ]
+      }
+    },
+    "plugins": [
+      "expo-web-browser",
+      "expo-sharing",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.5"
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#66224f"
+        }
+      ]
+    ]
+  }
+}

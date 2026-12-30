@@ -1,0 +1,22 @@
+name: iOS-App für das Team (TestFlight)
+
+# TestFlight-Versionen laufen nach 90 Tagen ab. Deshalb entsteht alle zwei Monate automatisch eine neue.
+on:
+  schedule:
+    - cron: '0 3 1 */2 *'
+  workflow_dispatch: {}
+
+jobs:
+  bauen:
+    name: iOS-App bauen
+    type: build
+    params:
+      platform: ios
+      profile: production
+  hochladen:
+    name: An TestFlight senden
+    needs: [bauen]
+    type: submit
+    params:
+      build_id: ${{ needs.bauen.outputs.build_id }}
+      profile: production
